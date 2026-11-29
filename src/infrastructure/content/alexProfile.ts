@@ -13,7 +13,7 @@ export const alexProfile: Profile = {
   place: "Amsterdam",
   timeZone: "Europe/Amsterdam",
   intro: [
-    "I've been building software since 2011: event-driven platforms that run physical operations, and the agent pipelines, guardrails and review loops that make AI-written software safe to ship. On the side I write consensus protocols, compilers and a drone simulator from scratch, to learn where systems break.",
+    "I've been building software since 2008: event-driven platforms that run physical operations, and the agent pipelines, guardrails and review loops that make AI-written software safe to ship. On the side I write consensus protocols, compilers and a drone simulator from scratch, to learn where systems break.",
     "Underneath that I keep wondering. I keep a notebook of 900+ notes on mind, ecology, power and meaning, and I'm drawn to emergence: how simple local rules become flocks, networks and communities. I try to live by active hope, in Joanna Macy's sense: act as if the good outcome is possible, and tend the small things that make it likelier. Away from the screen I'm learning stone, wood and soil, as slowly as the screen work is fast, with a pull toward rural Portugal.",
   ],
   actions: {
