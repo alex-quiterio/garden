@@ -1,4 +1,5 @@
 import { mix, type Season, type Sky } from "@domain/sky";
+import { live } from "@apps/web/client/pointer";
 
 const PX = 2;
 
@@ -50,18 +51,6 @@ export function createWeather(canvas: HTMLCanvasElement, season: Season): Weathe
   let W = 1;
   let H = 1;
   let particles: Particle[] = [];
-  /** The pointer in canvas pixels, its velocity, and when it last moved (seconds). Null when absent. */
-  let pointer: { x: number; y: number; vx: number; vy: number; at: number } | null = null;
-
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    const at = performance.now() / 1000;
-    const dt = pointer ? Math.max(0.008, at - pointer.at) : 0.1;
-    const x = e.clientX / PX;
-    const y = e.clientY / PX;
-    pointer = { x, y, vx: pointer ? (x - pointer.x) / dt : 0, vy: pointer ? (y - pointer.y) / dt : 0, at };
-  });
-  document.documentElement.addEventListener("mouseleave", () => (pointer = null));
 
   function make(): Particle {
     const falling = season !== "summer";
@@ -94,6 +83,8 @@ export function createWeather(canvas: HTMLCanvasElement, season: Season): Weathe
 
   function draw(sky: Sky, dt: number, t: number): void {
     ctx!.clearRect(0, 0, W, H);
+    // The pointer (a mouse or a finger) in canvas pixels, or null when there is none.
+    const pointer = live.present ? { x: live.x / PX, y: live.y / PX, vx: live.vx / PX, vy: live.vy / PX, at: live.at } : null;
     // A pointer that has stopped moving only nudges; one that is sweeping throws pixels along with it.
     const moving = pointer && performance.now() / 1000 - pointer.at < 0.12;
     const reach = REACH / PX;

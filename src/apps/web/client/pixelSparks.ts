@@ -1,4 +1,5 @@
 import type { Sky } from "@domain/sky";
+import { onPointerMove, onPointerTap } from "@apps/web/client/pointer";
 
 /** One canvas pixel is this many CSS pixels wide, so each spark is a chunky square like the rest of the garden. */
 const PX = 3;
@@ -40,7 +41,6 @@ export function createSparks(canvas: HTMLCanvasElement): Sparks {
   let W = 1;
   let H = 1;
   const sparks: Spark[] = [];
-  let last: { x: number; y: number; t: number } | null = null;
   let carried = 0;
 
   function burst(x: number, y: number, vx: number, vy: number): void {
@@ -62,23 +62,16 @@ export function createSparks(canvas: HTMLCanvasElement): Sparks {
     }
   }
 
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    const now = performance.now();
-    if (last) {
-      const dist = Math.hypot(e.clientX - last.x, e.clientY - last.y);
-      const dt = Math.max(0.008, (now - last.t) / 1000);
-      carried += dist;
-      while (carried >= SPACING) {
-        carried -= SPACING;
-        burst(e.clientX, e.clientY, ((e.clientX - last.x) / dt) / PX, ((e.clientY - last.y) / dt) / PX);
-      }
+  onPointerMove((x, y, dx, dy, dt) => {
+    carried += Math.hypot(dx, dy);
+    while (carried >= SPACING) {
+      carried -= SPACING;
+      burst(x, y, dx / dt / PX, dy / dt / PX);
     }
-    last = { x: e.clientX, y: e.clientY, t: now };
   });
-  document.documentElement.addEventListener("mouseleave", () => {
-    last = null;
-    carried = 0;
+  // A finger landing on the screen throws a small handful at once.
+  onPointerTap((x, y) => {
+    for (let i = 0; i < 9; i++) burst(x, y, 0, 0);
   });
 
   function resize(): void {

@@ -2,6 +2,7 @@ import { seasonOf, skyFor, type Season, type Sky } from "@domain/sky";
 import { moonIcon, sunIcon } from "@apps/web/client/icons";
 import { createScene } from "@apps/web/client/pixelScene";
 import { createSparks } from "@apps/web/client/pixelSparks";
+import { trackPointer } from "@apps/web/client/pointer";
 import { createWeather } from "@apps/web/client/pixelWeather";
 
 const root = document.documentElement;
@@ -55,6 +56,7 @@ let night = start.hour < 6 || start.hour >= 18;
 let shownHour = night ? NIGHT_HOUR : DAY_HOUR;
 let anim: { from: number; to: number; t0: number } | null = null;
 
+trackPointer();
 const scene = createScene(sceneCanvas);
 /** The closing banner: the land mirrored, no windmill and no fox, and its own clock. */
 /** The middle banner: another stretch of country, no windmill or fox, and a flock of birds. */
@@ -75,8 +77,8 @@ if ("IntersectionObserver" in window) {
 }
 const visible = (c: HTMLCanvasElement | null): boolean => c !== null && (!("IntersectionObserver" in window) || onScreen.has(c));
 const weather = createWeather(weatherCanvas, season);
-/** Sparks that fly off the pointer: only where there is a pointer, and never when motion is reduced. */
-const sparks = sparksCanvas && !reduceMotion.matches && window.matchMedia("(hover: hover)").matches ? createSparks(sparksCanvas) : null;
+/** Sparks that fly off the pointer, mouse or finger, unless motion is reduced. */
+const sparks = sparksCanvas && !reduceMotion.matches ? createSparks(sparksCanvas) : null;
 
 function paintCss(sky: Sky): void {
   const set = (k: string, v: string) => root.style.setProperty(k, v);

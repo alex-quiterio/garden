@@ -1,5 +1,6 @@
 import { bayer, CLOUDS, FOX_FRAMES, hash, RIDGES, ridgeRow, TREE_SPRITES, TREES } from "@domain/pixel";
 import { hexToRgb, mix, MOON, type Sky } from "@domain/sky";
+import { live } from "@apps/web/client/pointer";
 
 type RGB = [number, number, number];
 
@@ -63,22 +64,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   let front = new Int16Array(1);
   const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({ u: hash(i * 3 + 1), v: hash(i * 3 + 2) * 0.5 }));
 
-  // The pointer, and the small amount of state the scene keeps so things can react and then settle back.
-  let pointer: { x: number; y: number } | null = null;
-  /** How fast the pointer is moving (CSS pixels per second, smoothed) and when it last did. */
-  let pointerSpeed = 0;
-  let pointerAt = 0;
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    const now = performance.now();
-    if (pointer) {
-      const v = Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) / Math.max(0.008, (now - pointerAt) / 1000);
-      pointerSpeed = pointerSpeed * 0.6 + v * 0.4;
-    }
-    pointerAt = now;
-    pointer = { x: e.clientX, y: e.clientY };
-  });
-  document.documentElement.addEventListener("mouseleave", () => (pointer = null));
+  // The small amount of state the scene keeps so things can react to the pointer and then settle back.
   /** A lens-and-ripple field that follows the pointer: it swells while the pointer sweeps and flattens when it rests. */
   const field = { x: 0, y: 0, energy: 0 };
   let lastT = 0;
@@ -128,6 +114,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     lastT = t;
     // The pointer in scene pixels (the page scrolls, so it is measured every frame), or null when away.
     const rect = canvas.getBoundingClientRect();
+    const pointer = live.present ? { x: live.x, y: live.y } : null;
     const ptr = animate && pointer ? { x: (pointer.x - rect.left) / px, y: (pointer.y - rect.top) / px } : null;
     /** 0 far from the pointer, rising to 1 right under it; `reach` is in CSS pixels. */
     const nearTo = (x: number, y: number, reach: number): number => {
@@ -490,7 +477,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
 
     // Field distortion: pixels around the pointer are pulled toward it, like a lens, with rings rippling outward.
     // It runs on the finished picture, so every pixel it moves is still one of the scene's own colours.
-    const sweeping = performance.now() - pointerAt < 120 ? pointerSpeed : 0;
+    // A finger landing counts as a sharp sweep, so even a plain tap makes the field ripple.
+    const nowS = performance.now() / 1000;
+    const sweeping = Math.max(nowS - live.at < 0.12 ? Math.hypot(live.vx, live.vy) : 0, nowS - live.tapAt < 0.3 ? 900 : 0);
     if (dt > 0) {
       field.energy = Math.max(field.energy * Math.exp(-2.4 * dt), clamp01(sweeping / 650));
       if (ptr) {
