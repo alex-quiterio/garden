@@ -160,10 +160,10 @@ export function renderPage(
 <meta property="og:locale" content="${escapeHtml(ui.ogLocale)}" />
 <link rel="alternate" hreflang="en" href="${escapeHtml(opts.urls.en)}" />
 <link rel="alternate" hreflang="pt-PT" href="${escapeHtml(opts.urls.pt)}" />
-<meta property="og:title" content="${escapeHtml(page.documentTitle)}" />
+<meta property="og:title" content="${escapeHtml(page.shareTitle)}" />
 <meta property="og:description" content="${escapeHtml(page.description)}" />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="${escapeHtml(page.documentTitle)}" />
+<meta name="twitter:title" content="${escapeHtml(page.shareTitle)}" />
 <meta name="twitter:description" content="${escapeHtml(page.description)}" />
 <script type="application/ld+json">${jsonLd}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />

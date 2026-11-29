@@ -14,7 +14,10 @@ export interface PageSection {
 
 export interface PageModel {
   locale: Locale;
+  /** The browser tab: the person's name and the site's. */
   documentTitle: string;
+  /** What link previews show: who this is and what they do. */
+  shareTitle: string;
   description: string;
   profile: Profile;
   sections: PageSection[];
@@ -31,7 +34,8 @@ export function composePage(source: ProfileSource, locale: Locale = "en"): PageM
   const profile = source.load();
   return {
     locale,
-    documentTitle: `${profile.name} · ${profile.role}`,
+    documentTitle: `${profile.name} · garden`,
+    shareTitle: `${profile.name} · ${profile.role}`,
     description: profile.headline,
     profile,
     sections: profile.sections.map((section, i) => ({
