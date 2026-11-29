@@ -1,6 +1,7 @@
 import { seasonOf, skyFor, type Season, type Sky } from "@domain/sky";
 import { moonIcon, sunIcon } from "@apps/web/client/icons";
 import { createScene } from "@apps/web/client/pixelScene";
+import { createSparks } from "@apps/web/client/pixelSparks";
 import { createWeather } from "@apps/web/client/pixelWeather";
 
 const root = document.documentElement;
@@ -11,6 +12,7 @@ const modeIcon = document.getElementById("mode-icon") as HTMLElement;
 const modeLabel = document.getElementById("mode-label") as HTMLElement;
 const sceneCanvas = document.getElementById("scene") as HTMLCanvasElement;
 const weatherCanvas = document.getElementById("weather") as HTMLCanvasElement;
+const sparksCanvas = document.getElementById("sparks") as HTMLCanvasElement | null;
 
 const DAY_HOUR = 11;
 const NIGHT_HOUR = 23;
@@ -42,6 +44,8 @@ let anim: { from: number; to: number; t0: number } | null = null;
 
 const scene = createScene(sceneCanvas);
 const weather = createWeather(weatherCanvas, season);
+/** Sparks that fly off the pointer: only where there is a pointer, and never when motion is reduced. */
+const sparks = sparksCanvas && !reduceMotion.matches && window.matchMedia("(hover: hover)").matches ? createSparks(sparksCanvas) : null;
 
 function paintCss(sky: Sky): void {
   const set = (k: string, v: string) => root.style.setProperty(k, v);
@@ -94,6 +98,7 @@ function frame(nowMs: number): void {
   paintCss(sky);
   scene.draw(sky, nowMs / 1000, true);
   weather.draw(sky, dt, nowMs / 1000);
+  sparks?.draw(sky, dt);
 }
 
 /**
@@ -126,6 +131,7 @@ window.addEventListener("resize", () => {
   resizeTimer = window.setTimeout(() => {
     scene.resize();
     weather.resize();
+    sparks?.resize();
     if (reduceMotion.matches) drawStill();
   }, 120);
 });

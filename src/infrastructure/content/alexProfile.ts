@@ -13,7 +13,7 @@ export const alexProfile: Profile = {
   place: "Amsterdam",
   timeZone: "Europe/Amsterdam",
   intro: [
-    "At Seenons I own the core platform behind a circular economy for business waste, and build the agent pipelines that take a GitHub issue to a reviewed pull request. Before that I spent five years at Catawiki, helping break a marketplace with millions of monthly users into team-owned services.",
+    "At Seenons I steward the core platform behind a circular economy for business waste, and build the agent pipelines that take a GitHub issue to a reviewed pull request. Before that I spent five years at Catawiki, helping break a marketplace with millions of monthly users into team-owned services.",
   ],
   actions: {
     primary: { label: "get in touch", url: `mailto:${personalEmail}?subject=hello%20alex` },

@@ -123,6 +123,7 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 </head>
 <body>
 <canvas id="weather" class="weather" aria-hidden="true"></canvas>
+<canvas id="sparks" class="sparks" aria-hidden="true"></canvas>
 <header class="top">
   <div class="bar">
     <nav class="menu" aria-label="Sections">${menu}</nav>
