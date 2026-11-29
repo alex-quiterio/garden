@@ -23,9 +23,11 @@ function renderPoints(points?: string[]): string {
   return points?.length ? `<ul class="points">${points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>` : "";
 }
 
-function renderFormulas(formulas?: { name: string; expr: string }[]): string {
+function renderFormulas(formulas?: { name: string; expr: string; note: string }[]): string {
   return formulas?.length
-    ? `<dl class="formulas">${formulas.map((f) => `<div><dt>${escapeHtml(f.name)}</dt><dd>${escapeHtml(f.expr)}</dd></div>`).join("")}</dl>`
+    ? `<ul class="formulas">${formulas
+        .map((f) => `<li><span class="formula-name">${escapeHtml(f.name)}</span><code class="formula-expr">${escapeHtml(f.expr)}</code><span class="formula-note">${escapeHtml(f.note)}</span></li>`)
+        .join("")}</ul>`
     : "";
 }
 
@@ -66,7 +68,9 @@ const LANDSCAPE = `<div class="sky-band">
 <canvas id="scene" class="scene" role="img" aria-label="A pixel-art hill with trees and a fox, under a sun or moon that follows the day or night setting"></canvas>
 </div>`;
 
-export function renderPage(page: PageModel, opts: { timeZone: string }): string {
+/** `version` is appended to the stylesheet and script URLs, so a new deploy is never paired with a cached old stylesheet. */
+export function renderPage(page: PageModel, opts: { timeZone: string; version?: string }): string {
+  const asset = (path: string): string => (opts.version ? `${path}?v=${opts.version}` : path);
   const { profile } = page;
   const menu = page.sections
     .filter((s) => s.inMenu)
@@ -109,13 +113,13 @@ export function renderPage(page: PageModel, opts: { timeZone: string }): string 
 <script type="application/ld+json">${jsonLd}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
 <link rel="preload" href="styles/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles/fonts.css" />
-<link rel="stylesheet" href="styles/tokens.css" />
-<link rel="stylesheet" href="styles/base.css" />
-<link rel="stylesheet" href="styles/layout.css" />
-<link rel="stylesheet" href="styles/sections.css" />
-<link rel="stylesheet" href="styles/garden.css" />
-<link rel="stylesheet" href="styles/pro.css" />
+<link rel="stylesheet" href="${asset('styles/fonts.css')}" />
+<link rel="stylesheet" href="${asset('styles/tokens.css')}" />
+<link rel="stylesheet" href="${asset('styles/base.css')}" />
+<link rel="stylesheet" href="${asset('styles/layout.css')}" />
+<link rel="stylesheet" href="${asset('styles/sections.css')}" />
+<link rel="stylesheet" href="${asset('styles/garden.css')}" />
+<link rel="stylesheet" href="${asset('styles/pro.css')}" />
 </head>
 <body>
 <canvas id="weather" class="weather" aria-hidden="true"></canvas>
@@ -151,7 +155,7 @@ ${LANDSCAPE}
   <nav class="links" aria-label="Elsewhere">${links}</nav>
   <p class="note">${escapeHtml(profile.closingNote)}</p>
 </footer>
-<script type="module" src="main.js"></script>
+<script type="module" src="${asset('main.js')}"></script>
 </body>
 </html>
 `;

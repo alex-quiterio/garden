@@ -10,10 +10,6 @@ export async function build(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
-  const page = composePage(alexProfileSource);
-  const html = renderPage(page, { timeZone: page.profile.timeZone });
-  await Bun.write(`${dist}/index.html`, html);
-
   await cp(`${import.meta.dir}/styles`, `${dist}/styles`, { recursive: true });
 
   const result = await Bun.build({
@@ -26,6 +22,15 @@ export async function build(): Promise<void> {
     for (const log of result.logs) console.error(log);
     throw new Error("client bundle failed");
   }
+
+  // A short hash of the stylesheets and the bundle, so browsers fetch fresh copies after every deploy.
+  const assets = [...new Bun.Glob("**/*.{css,js}").scanSync({ cwd: dist })].sort();
+  let hash = 0n;
+  for (const file of assets) hash = Bun.hash(`${file}:${await Bun.file(`${dist}/${file}`).text()}`, hash) as bigint;
+  const version = hash.toString(36).slice(0, 8);
+
+  const page = composePage(alexProfileSource);
+  await Bun.write(`${dist}/index.html`, renderPage(page, { timeZone: page.profile.timeZone, version }));
 }
 
 if (import.meta.main) {

@@ -403,30 +403,50 @@
   }
 }
 
-/* Formulas: one rule per line, set in mono so the symbols line up. */
-.formulas {
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border: 1px solid var(--card-edge);
-  border-radius: 10px;
-  background: var(--card);
-  display: grid;
-  gap: 8px;
+/* Formulas: one tile per rule, the expression set large in mono so the symbols line up. */
+.entry:has(.formulas) {
+  grid-column: 1 / -1;
 }
 
-.formulas dt {
+.formulas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.9rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.formulas li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.95rem 0.9rem;
+  border: 1px solid var(--card-edge);
+  border-left: 4px solid var(--leaf);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.formula-name {
   font-family: var(--pixel);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   letter-spacing: 0.04em;
   text-transform: lowercase;
   color: var(--accent);
 }
 
-.formulas dd {
-  margin: 0;
+.formula-expr {
   font-family: var(--mono);
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   line-height: 1.5;
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+
+.formula-note {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--muted);
 }
