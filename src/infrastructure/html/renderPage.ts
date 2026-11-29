@@ -2,6 +2,7 @@ import type { Ui } from "@domain/locale";
 import type { Entry, Link } from "@domain/profile";
 import type { PageModel, PageSection } from "@application/composePage";
 import { PLANT_ORDER } from "@domain/pixel";
+import { describeFootprint, footprint } from "@domain/footprint";
 import { flagSvg, plantSvg } from "@infrastructure/html/pixelSvg";
 
 const escapeHtml = (s: string) =>
@@ -88,6 +89,13 @@ const LANDSCAPE_FOOT = `<div class="sky-band sky-band-foot">
 </div>`;
 
 /** `version` is appended to the stylesheet and script URLs, so a new deploy is never paired with a cached old stylesheet. */
+/** How much energy the page costs to deliver: a build-time estimate, which the client replaces with this visit's measured bytes. */
+function energyNote(ui: Ui, firstVisitBytes: number | undefined): string {
+  if (!firstVisitBytes) return "";
+  const text = describeFootprint(ui.energyFirst, footprint(firstVisitBytes), ui.htmlLang);
+  return `<p class="note energy"><span class="energy-leaf" aria-hidden="true"></span><span id="energy" data-first="${firstVisitBytes}" data-live="${escapeHtml(ui.energyLive)}" data-cached="${escapeHtml(ui.energyCached)}" aria-live="polite">${escapeHtml(text)}</span> <a href="https://sustainablewebdesign.org/estimating-digital-emissions/" rel="noopener">${escapeHtml(ui.energyMethod)}</a></p>`;
+}
+
 export function renderPage(
   page: PageModel,
   opts: {
@@ -98,6 +106,8 @@ export function renderPage(
     base?: string;
     /** Where this page's two languages live, relative to this page. */
     urls: { en: string; pt: string };
+    /** Compressed bytes a first visit downloads (page, styles, script, font), for the footer's energy note. */
+    firstVisitBytes?: number;
   },
 ): string {
   const { ui } = opts;
@@ -195,6 +205,7 @@ ${LANDSCAPE_FOOT}
 <footer class="foot">
   <nav class="links" aria-label="${escapeHtml(ui.elsewhere)}">${links}</nav>
   <p class="note">${escapeHtml(profile.closingNote)}</p>
+  ${energyNote(ui, opts.firstVisitBytes)}
 </footer>
 <script type="module" src="${asset('main.js')}"></script>
 </body>

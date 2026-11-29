@@ -4,6 +4,7 @@ import { createScene } from "@apps/web/client/pixelScene";
 import { createSparks } from "@apps/web/client/pixelSparks";
 import { trackPointer } from "@apps/web/client/pointer";
 import { createWeather } from "@apps/web/client/pixelWeather";
+import { trackFootprint } from "@apps/web/client/footprint";
 
 const root = document.documentElement;
 
@@ -57,6 +58,7 @@ let shownHour = night ? NIGHT_HOUR : DAY_HOUR;
 let anim: { from: number; to: number; t0: number } | null = null;
 
 trackPointer();
+trackFootprint();
 const scene = createScene(sceneCanvas);
 /** The closing banner: the land mirrored, no windmill and no fox, and its own clock. */
 /** The middle banner: another stretch of country, no windmill or fox, and a flock of birds. */

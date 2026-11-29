@@ -21,4 +21,11 @@ export interface Ui {
   switchLabel: string;
   switchAria: string;
   switchLang: string;
+  /** Footer energy note. Placeholders: {kb}, {wh}, {mg}, {sec}. Shown before the visit is measured, or without scripts. */
+  energyFirst: string;
+  /** The same, for what this visit actually moved. */
+  energyLive: string;
+  /** When nearly everything came from the browser's cache: quotes the first-visit figures. */
+  energyCached: string;
+  energyMethod: string;
 }

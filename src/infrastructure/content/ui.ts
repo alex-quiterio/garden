@@ -19,6 +19,10 @@ export const UI: Record<Locale, Ui> = {
     switchLabel: "PT",
     switchAria: "Ler em português",
     switchLang: "pt",
+    energyFirst: "A first visit moves about {kb} kB over the network: roughly {wh} Wh of energy across data centres, networks and your device, or {mg} mg of CO₂e.",
+    energyLive: "This visit moved {kb} kB over the network: about {wh} Wh across data centres, networks and your device. That's a 10 W LED bulb for {sec} seconds, or {mg} mg of CO₂e.",
+    energyCached: "This visit came from your browser's cache, so almost nothing crossed the network. A first visit moves about {kb} kB: roughly {wh} Wh.",
+    energyMethod: "how this is estimated",
   },
   pt: {
     htmlLang: "pt-PT",
@@ -38,5 +42,9 @@ export const UI: Record<Locale, Ui> = {
     switchLabel: "EN",
     switchAria: "Read in English",
     switchLang: "en",
+    energyFirst: "Uma primeira visita transfere cerca de {kb} kB pela rede: aproximadamente {wh} Wh de energia entre centros de dados, redes e o teu dispositivo, ou {mg} mg de CO₂e.",
+    energyLive: "Esta visita transferiu {kb} kB pela rede: cerca de {wh} Wh entre centros de dados, redes e o teu dispositivo. É uma lâmpada LED de 10 W acesa durante {sec} segundos, ou {mg} mg de CO₂e.",
+    energyCached: "Esta visita veio da cache do teu navegador, por isso quase nada passou pela rede. Uma primeira visita transfere cerca de {kb} kB: aproximadamente {wh} Wh.",
+    energyMethod: "como é estimado",
   },
 };

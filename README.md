@@ -4,6 +4,10 @@ A small personal site, grown as a pixel-art garden. It follows the sky over Amst
 
 Inspired by [francisco.garden](https://francisco.garden/).
 
+## Energy note
+
+The footer says how much energy delivering the page took. The build measures what a first visit downloads (the page, styles, script and font, compressed as a static host serves them) and writes an estimate into the HTML. In the browser, `client/footprint.ts` replaces it with what this visit actually moved over the network, summed from the browser's resource timings, and says so when the visit came from the cache. Bytes become energy with the Sustainable Web Design Model v4 (`src/domain/footprint.ts`): 0.3 kWh per GB across data centres, networks and devices, operational and embodied, and 494 g CO₂e per kWh at the world average grid.
+
 ## Run it
 
 ```sh
