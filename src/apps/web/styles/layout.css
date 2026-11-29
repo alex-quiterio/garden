@@ -152,6 +152,30 @@ main,
   max-width: 36rem;
 }
 
+/* Footer in two columns on wider screens: links and the closing note on the left, the energy note on the right. */
+@media (min-width: 48rem) {
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .foot > .links,
+  .foot > .note {
+    grid-column: 1;
+  }
+
+  .foot > .note.energy {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    max-width: 26rem;
+    margin-top: 0.2rem;
+    text-align: right;
+  }
+}
+
 /* What delivering this page cost in energy: measured per visit, estimated after the Sustainable Web Design Model. */
 .note.energy {
   margin-top: 1rem;
