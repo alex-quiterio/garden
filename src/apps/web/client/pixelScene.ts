@@ -29,10 +29,28 @@ export interface SceneOptions {
   mirror?: boolean;
   /** Seconds added to the clock, so two banners do not drift in step. */
   timeOffset?: number;
+  /** Slide the land sideways (0..1 of the width, wrapping), so a banner shows a different stretch of country. */
+  shift?: number;
+  /** A flock of this many birds crossing the sky. */
+  birds?: number;
+}
+
+/** A bird is two frames of a small pixel "v": wings up, then wings down. */
+const BIRD_UP = ["B...B", ".B.B.", "..B.."];
+const BIRD_DOWN = ["..B..", ".B.B.", "B...B"];
+
+interface Bird {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  phase: number;
 }
 
 export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {}): Scene {
-  const { windmill = true, fox: withFox = true, mirror = false, timeOffset = 0 } = options;
+  const { windmill = true, fox: withFox = true, mirror = false, timeOffset = 0, shift = 0, birds: birdCount = 0 } = options;
+  /** Land position along the banner for a given 0..1 fraction: mirrored and slid as asked. */
+  const landU = (u: number): number => (((mirror ? 1 - u : u) + shift) % 1 + 1) % 1;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2d canvas is not available");
 
@@ -68,6 +86,19 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   const lean = TREES.map(() => ({ x: 0, v: 0 }));
   const flies = Array.from({ length: 8 }, () => ({ ox: 0, oy: 0, vx: 0, vy: 0 }));
   const foxHop = { t: -1, cool: 0 };
+  // The flock lives in CSS pixels, so its speed does not depend on the pixel size.
+  let flock: Bird[] = [];
+  function seedFlock(): void {
+    const width = W * px;
+    const height = H * px;
+    flock = Array.from({ length: birdCount }, (_, i) => ({
+      x: width * 0.08 + hash(i * 5 + 91) * width * 0.3,
+      y: height * 0.1 + hash(i * 5 + 92) * height * 0.3,
+      vx: 28 + hash(i * 5 + 93) * 10,
+      vy: (hash(i * 5 + 94) - 0.5) * 8,
+      phase: hash(i * 5 + 95) * 6.28,
+    }));
+  }
 
   function resize(): void {
     const width = canvas.parentElement?.clientWidth ?? window.innerWidth;
@@ -81,8 +112,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     far = new Int16Array(W);
     mid = new Int16Array(W);
     front = new Int16Array(W);
+    seedFlock();
     for (let x = 0; x < W; x++) {
-      const u = mirror ? 1 - (x + 0.5) / W : x / W;
+      const u = landU((x + 0.5) / W);
       far[x] = ridgeRow(RIDGES.far, u, H);
       mid[x] = ridgeRow(RIDGES.mid, u, H);
       front[x] = ridgeRow(RIDGES.front, u, H);
@@ -177,6 +209,69 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
       }
     }
 
+    // A flock of birds. Each one only looks at its few nearest neighbours: stay close, don't crowd, head the same way.
+    if (flock.length) {
+      const widthCss = W * px;
+      const home = H * px * 0.3;
+      if (dt > 0) {
+        const view = flock.map((b) => ({ b, near: flock.filter((o) => o !== b).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, 5) }));
+        for (const { b, near } of view) {
+          let ax = 0;
+          let ay = 0;
+          if (near.length) {
+            const cx = near.reduce((n, o) => n + o.x, 0) / near.length;
+            const cy = near.reduce((n, o) => n + o.y, 0) / near.length;
+            const avx = near.reduce((n, o) => n + o.vx, 0) / near.length;
+            const avy = near.reduce((n, o) => n + o.vy, 0) / near.length;
+            ax += (cx - b.x) * 0.3 + (avx - b.vx) * 1.6;
+            ay += (cy - b.y) * 0.3 + (avy - b.vy) * 1.6;
+            for (const o of near) {
+              const d = Math.hypot(b.x - o.x, b.y - o.y) || 1;
+              if (d < 46) {
+                ax += ((b.x - o.x) / d) * (46 - d) * 6;
+                ay += ((b.y - o.y) / d) * (46 - d) * 6;
+              }
+            }
+          }
+          // The flock heads across the banner and holds its height.
+          ax += 9;
+          ay += (home - b.y) * 0.6;
+          if (ptr) {
+            const dx = b.x - ptr.x * px;
+            const dy = b.y - ptr.y * px;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d < 120) {
+              ax += (dx / d) * (1 - d / 120) * 520;
+              ay += (dy / d) * (1 - d / 120) * 520;
+            }
+          }
+          b.vx += ax * dt;
+          b.vy += ay * dt;
+          const speed = Math.hypot(b.vx, b.vy) || 1;
+          const clamped = Math.min(70, Math.max(22, speed));
+          b.vx = (b.vx / speed) * clamped;
+          b.vy = (b.vy / speed) * clamped;
+        }
+        for (const b of flock) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x > widthCss + 16) b.x = -16;
+          if (b.x < -16) b.x = widthCss + 16;
+          b.y = Math.min(H * px * 0.5, Math.max(H * px * 0.06, b.y));
+        }
+      }
+      const birdCol = col(mix(sky.ink, sky.bg, 0.1));
+      for (const b of flock) {
+        const frame = animate && Math.floor(tt * 6 + b.phase) % 2 === 0 ? BIRD_UP : BIRD_DOWN;
+        const flip = b.vx < 0;
+        frame.forEach((row, ry) => {
+          for (let rx = 0; rx < row.length; rx++) {
+            if (row[flip ? row.length - 1 - rx : rx] === "B") block(Math.round(b.x / px) + rx * sp, Math.round(b.y / px) + ry * sp, birdCol);
+          }
+        });
+      }
+    }
+
     // Far hill: a checker dither over the sky.
     const farCol = col(sky.hill1);
     for (let x = 0; x < W; x++) {
@@ -255,7 +350,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     for (const [ti, tree] of TREES.entries()) {
       const rows = TREE_SPRITES[tree.kind];
       const width = rows[0]?.length ?? 0;
-      const treeU = mirror ? 1 - tree.u : tree.u;
+      const treeU = landU(tree.u);
       const ox = Math.round(treeU * W - (width * sp) / 2);
       const baseY = mid[Math.min(W - 1, Math.max(0, Math.round(treeU * W)))] ?? 0;
       const oy = baseY - (rows.length - 2) * sp;

@@ -40,6 +40,11 @@
   margin-top: 1rem;
 }
 
+/* The middle banner sits between the two halves of the content. */
+.sky-band-mid {
+  margin-top: 4rem;
+}
+
 /* The closing banner sits between the last section and the footer. */
 .sky-band-foot {
   margin-top: 3rem;

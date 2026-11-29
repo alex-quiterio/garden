@@ -76,6 +76,11 @@ const LANDSCAPE = `<div class="sky-band">
 <canvas id="scene" class="scene" role="img" aria-label="A pixel-art hill with trees and a fox, under a sun or moon that follows the day or night setting"></canvas>
 </div>`;
 
+/** A banner between the two halves of the content: another stretch of country, with a flock of birds crossing it. */
+const LANDSCAPE_MID = `<div class="sky-band sky-band-mid">
+<canvas id="scene-mid" class="scene" role="img" aria-label="A pixel-art landscape with a flock of birds crossing the sky"></canvas>
+</div>`;
+
 /** The same land, mirrored and without the windmill or the fox, closing the page above the footer. */
 const LANDSCAPE_FOOT = `<div class="sky-band sky-band-foot">
 <canvas id="scene-foot" class="scene" aria-hidden="true"></canvas>
@@ -96,6 +101,10 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
   const stats = profile.stats
     .map((st) => `<li><span class="stat-value">${escapeHtml(st.value)}</span><span class="stat-label">${escapeHtml(st.label)}</span></li>`)
     .join("");
+  // The content falls into two halves around the middle banner: what I do and have done, then how I think and what else I make.
+  const splitAt = page.sections.findIndex((s) => s.id === "experience") + 1;
+  const firstHalf = page.sections.slice(0, splitAt || page.sections.length);
+  const secondHalf = page.sections.slice(splitAt || page.sections.length);
   const status = profile.availability
     ? `<p class="status"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(profile.availability)}</p>`
     : "";
@@ -156,7 +165,11 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 </main>
 ${LANDSCAPE}
 <main>
-  ${page.sections.map(renderSection).join("\n")}
+  ${firstHalf.map(renderSection).join("\n")}
+</main>
+${LANDSCAPE_MID}
+<main>
+  ${secondHalf.map(renderSection).join("\n")}
 </main>
 ${LANDSCAPE_FOOT}
 <footer class="foot">

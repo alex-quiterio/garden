@@ -11,6 +11,7 @@ const modeButton = document.getElementById("mode") as HTMLButtonElement;
 const modeIcon = document.getElementById("mode-icon") as HTMLElement;
 const modeLabel = document.getElementById("mode-label") as HTMLElement;
 const sceneCanvas = document.getElementById("scene") as HTMLCanvasElement;
+const midCanvas = document.getElementById("scene-mid") as HTMLCanvasElement | null;
 const footCanvas = document.getElementById("scene-foot") as HTMLCanvasElement | null;
 const weatherCanvas = document.getElementById("weather") as HTMLCanvasElement;
 const sparksCanvas = document.getElementById("sparks") as HTMLCanvasElement | null;
@@ -45,6 +46,8 @@ let anim: { from: number; to: number; t0: number } | null = null;
 
 const scene = createScene(sceneCanvas);
 /** The closing banner: the land mirrored, no windmill and no fox, and its own clock. */
+/** The middle banner: another stretch of country, no windmill or fox, and a flock of birds. */
+const midScene = midCanvas ? createScene(midCanvas, { windmill: false, fox: false, shift: 0.5, timeOffset: 19, birds: 9 }) : null;
 const footScene = footCanvas ? createScene(footCanvas, { windmill: false, fox: false, mirror: true, timeOffset: 37 }) : null;
 // A banner is only worth drawing while it is on screen.
 const onScreen = new Set<HTMLCanvasElement>();
@@ -56,6 +59,7 @@ if ("IntersectionObserver" in window) {
     }
   });
   seen.observe(sceneCanvas);
+  if (midCanvas) seen.observe(midCanvas);
   if (footCanvas) seen.observe(footCanvas);
 }
 const visible = (c: HTMLCanvasElement | null): boolean => c !== null && (!("IntersectionObserver" in window) || onScreen.has(c));
@@ -101,6 +105,7 @@ function drawStill(): void {
   const sky = skyFor(shownHour, season);
   paintCss(sky);
   scene.draw(sky, 0, false);
+  midScene?.draw(sky, 0, false);
   footScene?.draw(sky, 0, false);
   weather.draw(sky, 0, 0);
 }
@@ -114,6 +119,7 @@ function frame(nowMs: number): void {
   const sky = skyFor(hourAt(nowMs), season);
   paintCss(sky);
   if (visible(sceneCanvas)) scene.draw(sky, nowMs / 1000, true);
+  if (visible(midCanvas)) midScene?.draw(sky, nowMs / 1000, true);
   if (visible(footCanvas)) footScene?.draw(sky, nowMs / 1000, true);
   weather.draw(sky, dt, nowMs / 1000);
   sparks?.draw(sky, dt);
@@ -148,6 +154,7 @@ window.addEventListener("resize", () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
     scene.resize();
+    midScene?.resize();
     footScene?.resize();
     weather.resize();
     sparks?.resize();
