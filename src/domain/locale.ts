@@ -28,4 +28,8 @@ export interface Ui {
   /** When nearly everything came from the browser's cache: quotes the first-visit figures. */
   energyCached: string;
   energyMethod: string;
+  /** Tooltip on a menu link: "press {key}". */
+  shortcutTitle: string;
+  /** Footer tip: placeholders {first} and {last} are the first and last section letters. */
+  shortcutsHint: string;
 }

@@ -225,8 +225,8 @@ export const alexProfile: Profile = {
       inMenu: false,
       entries: [
         {
-          title: "transmissions on Medium",
-          url: "https://medium.com/@arielquixote",
+          title: "transmissions on Substack",
+          url: "https://substack.com/@arielquixote",
           body: "Essays and field notes, written when something has finished growing.",
         },
       ],

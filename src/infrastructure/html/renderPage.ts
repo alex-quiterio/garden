@@ -121,7 +121,7 @@ export function renderPage(
   const { profile } = page;
   const menu = page.sections
     .filter((s) => s.inMenu)
-    .map((s) => `<a href="#${s.id}"><span class="letter">${s.letter}.</span> ${escapeHtml(s.title)}</a>`)
+    .map((s) => `<a href="#${s.id}" aria-keyshortcuts="${s.letter}" title="${escapeHtml(ui.shortcutTitle.replace("{key}", s.letter))}"><span class="letter">${s.letter}.</span> ${escapeHtml(s.title)}</a>`)
     .join("");
   const links = profile.links
     .map((l) => `<a href="${escapeHtml(l.url)}"${isExternal(l.url) ? ' rel="noopener"' : ""}>${escapeHtml(l.label)}</a>`)
@@ -210,6 +210,7 @@ ${LANDSCAPE_FOOT}
   <nav class="links" aria-label="${escapeHtml(ui.elsewhere)}">${links}</nav>
   <p class="note">${escapeHtml(profile.closingNote)}</p>
   ${energyNote(ui, opts.firstVisitBytes)}
+  <p class="note shortcuts-hint">${escapeHtml(ui.shortcutsHint.replace("{first}", page.sections[0]?.letter ?? "a").replace("{last}", page.sections.at(-1)?.letter ?? "a"))}</p>
 </footer>
 <script type="module" src="${asset('main.js')}"></script>
 </body>

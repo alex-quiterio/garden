@@ -5,6 +5,7 @@ import { createSparks } from "@apps/web/client/pixelSparks";
 import { trackPointer } from "@apps/web/client/pointer";
 import { createWeather } from "@apps/web/client/pixelWeather";
 import { trackFootprint } from "@apps/web/client/footprint";
+import { trackShortcuts } from "@apps/web/client/shortcuts";
 
 const root = document.documentElement;
 
@@ -59,6 +60,7 @@ let anim: { from: number; to: number; t0: number } | null = null;
 
 trackPointer();
 trackFootprint();
+trackShortcuts();
 const scene = createScene(sceneCanvas);
 /** The closing banner: the land mirrored, no windmill and no fox, and its own clock. */
 /** The middle banner: another stretch of country, no windmill or fox, and a flock of birds. */

@@ -216,8 +216,8 @@ export const alexProfilePt: Profile = {
       inMenu: false,
       entries: [
         {
-          title: "transmissões no Medium",
-          url: "https://medium.com/@arielquixote",
+          title: "transmissões no Substack",
+          url: "https://substack.com/@arielquixote",
           body: "Ensaios e notas de campo, escritos quando algo acabou de crescer.",
         },
       ],

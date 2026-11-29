@@ -166,6 +166,12 @@ main,
     grid-column: 1;
   }
 
+  .foot > .shortcuts-hint {
+    grid-column: 2;
+    justify-self: end;
+    text-align: right;
+  }
+
   .foot > .note.energy {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -201,6 +207,19 @@ main,
 
 .epigraph figcaption::before {
   content: "— ";
+}
+
+/* The keyboard tip: small and quiet, and hidden on touch screens where there is no keyboard. */
+.note.shortcuts-hint {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+@media (hover: none) {
+  .note.shortcuts-hint {
+    display: none;
+  }
 }
 
 /* What delivering this page cost in energy: measured per visit, estimated after the Sustainable Web Design Model. */
