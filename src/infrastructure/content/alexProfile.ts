@@ -278,7 +278,7 @@ export const alexProfile: Profile = {
       title: "beyond work",
       inMenu: false,
       entries: [
-        { title: "volunteer engineer, FoodCoop Amsterdam", meta: "2018 – 2021", body: "Led two volunteers building the coop's Rails system: inventory for thousands of products and role-based access for hundreds of members." },
+        { title: "volunteer engineer, FoodCoop Amsterdam", meta: "2018 – 2021", body: "Built the coop's Rails system alongside two other volunteers: inventory for thousands of products and role-based access for hundreds of members." },
         { title: "maths tutor, Academia do Futuro", meta: "2014 – 2016 · Lisbon", body: "Free tutoring for children at risk of leaving school." },
         {
           title: "emergence",
@@ -295,7 +295,7 @@ export const alexProfile: Profile = {
         },
         { title: "music as code", body: "Songs as short programs that loop, build and fall away." },
         { title: "making with hands", body: "Learning stone, wood and soil as slowly as the screen work is fast, with a pull toward rural Portugal." },
-        { title: "active hope", body: "Choosing to act as if the good outcome is possible, and tending the small things that make it likelier." },
+        { title: "active hope", body: "Choosing to act as if the good outcome is possible, and tending the small things that make it likelier. The idea comes from Joanna Macy, who wrote Active Hope with Chris Johnstone: hope as something you do, not something you wait to feel." },
       ],
     },
   ],
