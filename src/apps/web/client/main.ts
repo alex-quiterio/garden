@@ -11,6 +11,7 @@ const modeButton = document.getElementById("mode") as HTMLButtonElement;
 const modeIcon = document.getElementById("mode-icon") as HTMLElement;
 const modeLabel = document.getElementById("mode-label") as HTMLElement;
 const sceneCanvas = document.getElementById("scene") as HTMLCanvasElement;
+const footCanvas = document.getElementById("scene-foot") as HTMLCanvasElement | null;
 const weatherCanvas = document.getElementById("weather") as HTMLCanvasElement;
 const sparksCanvas = document.getElementById("sparks") as HTMLCanvasElement | null;
 
@@ -43,6 +44,21 @@ let shownHour = night ? NIGHT_HOUR : DAY_HOUR;
 let anim: { from: number; to: number; t0: number } | null = null;
 
 const scene = createScene(sceneCanvas);
+/** The closing banner: the land mirrored, no windmill and no fox, and its own clock. */
+const footScene = footCanvas ? createScene(footCanvas, { windmill: false, fox: false, mirror: true, timeOffset: 37 }) : null;
+// A banner is only worth drawing while it is on screen.
+const onScreen = new Set<HTMLCanvasElement>();
+if ("IntersectionObserver" in window) {
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) onScreen.add(e.target as HTMLCanvasElement);
+      else onScreen.delete(e.target as HTMLCanvasElement);
+    }
+  });
+  seen.observe(sceneCanvas);
+  if (footCanvas) seen.observe(footCanvas);
+}
+const visible = (c: HTMLCanvasElement | null): boolean => c !== null && (!("IntersectionObserver" in window) || onScreen.has(c));
 const weather = createWeather(weatherCanvas, season);
 /** Sparks that fly off the pointer: only where there is a pointer, and never when motion is reduced. */
 const sparks = sparksCanvas && !reduceMotion.matches && window.matchMedia("(hover: hover)").matches ? createSparks(sparksCanvas) : null;
@@ -85,6 +101,7 @@ function drawStill(): void {
   const sky = skyFor(shownHour, season);
   paintCss(sky);
   scene.draw(sky, 0, false);
+  footScene?.draw(sky, 0, false);
   weather.draw(sky, 0, 0);
 }
 
@@ -96,7 +113,8 @@ function frame(nowMs: number): void {
   last = nowMs;
   const sky = skyFor(hourAt(nowMs), season);
   paintCss(sky);
-  scene.draw(sky, nowMs / 1000, true);
+  if (visible(sceneCanvas)) scene.draw(sky, nowMs / 1000, true);
+  if (visible(footCanvas)) footScene?.draw(sky, nowMs / 1000, true);
   weather.draw(sky, dt, nowMs / 1000);
   sparks?.draw(sky, dt);
 }
@@ -130,6 +148,7 @@ window.addEventListener("resize", () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
     scene.resize();
+    footScene?.resize();
     weather.resize();
     sparks?.resize();
     if (reduceMotion.matches) drawStill();

@@ -20,7 +20,19 @@ const LEAN_DAMPING = 4.5;
 const FIREFLY_SPRING = 9;
 const FIREFLY_DAMPING = 3.2;
 
-export function createScene(canvas: HTMLCanvasElement): Scene {
+export interface SceneOptions {
+  /** The windmill on the middle hill. */
+  windmill?: boolean;
+  /** The fox that patrols the ridge. */
+  fox?: boolean;
+  /** Flip the land (hills, trees, the fox's route) left to right, so a second banner is not a copy of the first. */
+  mirror?: boolean;
+  /** Seconds added to the clock, so two banners do not drift in step. */
+  timeOffset?: number;
+}
+
+export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {}): Scene {
+  const { windmill = true, fox: withFox = true, mirror = false, timeOffset = 0 } = options;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2d canvas is not available");
 
@@ -70,7 +82,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
     mid = new Int16Array(W);
     front = new Int16Array(W);
     for (let x = 0; x < W; x++) {
-      const u = x / W;
+      const u = mirror ? 1 - (x + 0.5) / W : x / W;
       far[x] = ridgeRow(RIDGES.far, u, H);
       mid[x] = ridgeRow(RIDGES.mid, u, H);
       front[x] = ridgeRow(RIDGES.front, u, H);
@@ -101,7 +113,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       d[i + 3] = a;
     };
     const col = (hex: string): RGB => hexToRgb(hex);
-    const tt = animate ? t : 0;
+    const tt = animate ? t + timeOffset : 0;
     // The pixels are tiny, so shapes are sized in units that keep the old proportions.
     const s = 1 / px; // scene pixels per CSS pixel
     const k = 3 * s; // scale of the original 3px-per-pixel art
@@ -185,7 +197,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
     }
 
     // Moinho saloio: a whitewashed round tower with a thatched cone and cloth sails.
-    {
+    if (windmill) {
       const night = 0.1 + sky.stars * 0.78;
       const wall = col(mix("#f6f1e6", sky.bg, night));
       const shade = col(mix("#d6cdbb", sky.bg, night));
@@ -243,8 +255,9 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
     for (const [ti, tree] of TREES.entries()) {
       const rows = TREE_SPRITES[tree.kind];
       const width = rows[0]?.length ?? 0;
-      const ox = Math.round(tree.u * W - (width * sp) / 2);
-      const baseY = mid[Math.min(W - 1, Math.max(0, Math.round(tree.u * W)))] ?? 0;
+      const treeU = mirror ? 1 - tree.u : tree.u;
+      const ox = Math.round(treeU * W - (width * sp) / 2);
+      const baseY = mid[Math.min(W - 1, Math.max(0, Math.round(treeU * W)))] ?? 0;
       const oy = baseY - (rows.length - 2) * sp;
       const trunkRow = rows.findIndex((r) => r.includes("T"));
       const sway = animate && Math.floor(tt * 0.9 + tree.phase) % 3 === 0 ? sp : 0;
@@ -311,12 +324,15 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
     }
 
     // A fox patrols the ridge.
-    const frame = FOX_FRAMES[animate ? Math.floor(tt * 4) % 2 : 0] ?? FOX_FRAMES[0];
+    const frame = withFox ? (FOX_FRAMES[animate ? Math.floor(tt * 4) % 2 : 0] ?? FOX_FRAMES[0]) : undefined;
     if (frame) {
       const span = Math.max(1, W * 0.78);
       const p = (tt * 5 * k) % (2 * span);
       const goingRight = p < span;
-      const fx = Math.round(W * 0.11 + (goingRight ? p : 2 * span - p));
+      const walked = Math.round(W * 0.11 + (goingRight ? p : 2 * span - p));
+      const foxLen = (frame[0]?.length ?? 0) * sp;
+      const fx = mirror ? Math.round(W - walked - foxLen) : walked;
+      const facingRight = mirror ? !goingRight : goingRight;
       const baseFoot = (front[Math.min(W - 1, Math.max(0, fx))] ?? 0) + 1;
       // The fox hops when the pointer comes close, then carries on.
       const foxWidth = (frame[0]?.length ?? 0) * sp;
@@ -344,7 +360,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
         for (let rx = 0; rx < row.length; rx++) {
           const c = fox[row[rx] ?? "."];
           if (!c) continue;
-          const x = fx + (goingRight ? rx : row.length - 1 - rx) * sp;
+          const x = fx + (facingRight ? rx : row.length - 1 - rx) * sp;
           block(x, foot - (frame.length - ry) * sp, c);
         }
       });

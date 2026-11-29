@@ -76,6 +76,11 @@ const LANDSCAPE = `<div class="sky-band">
 <canvas id="scene" class="scene" role="img" aria-label="A pixel-art hill with trees and a fox, under a sun or moon that follows the day or night setting"></canvas>
 </div>`;
 
+/** The same land, mirrored and without the windmill or the fox, closing the page above the footer. */
+const LANDSCAPE_FOOT = `<div class="sky-band sky-band-foot">
+<canvas id="scene-foot" class="scene" aria-hidden="true"></canvas>
+</div>`;
+
 /** `version` is appended to the stylesheet and script URLs, so a new deploy is never paired with a cached old stylesheet. */
 export function renderPage(page: PageModel, opts: { timeZone: string; version?: string }): string {
   const asset = (path: string): string => (opts.version ? `${path}?v=${opts.version}` : path);
@@ -153,6 +158,7 @@ ${LANDSCAPE}
 <main>
   ${page.sections.map(renderSection).join("\n")}
 </main>
+${LANDSCAPE_FOOT}
 <footer class="foot">
   <nav class="links" aria-label="Elsewhere">${links}</nav>
   <p class="note">${escapeHtml(profile.closingNote)}</p>
