@@ -2,9 +2,9 @@ import type { Sky } from "@domain/sky";
 
 /** One canvas pixel is this many CSS pixels wide, so each spark is a chunky square like the rest of the garden. */
 const PX = 3;
-const MAX_SPARKS = 320;
+const MAX_SPARKS = 80;
 /** Travel, in CSS pixels, between bursts while the pointer moves. */
-const SPACING = 5;
+const SPACING = 20;
 /** Downward pull, in canvas pixels per second squared. */
 const GRAVITY = 45;
 
@@ -44,7 +44,7 @@ export function createSparks(canvas: HTMLCanvasElement): Sparks {
   let carried = 0;
 
   function burst(x: number, y: number, vx: number, vy: number): void {
-    const count = 2 + (Math.random() < 0.5 ? 1 : 0);
+    const count = Math.random() < 0.12 ? 2 : 1;
     for (let i = 0; i < count && sparks.length < MAX_SPARKS; i++) {
       const angle = rand(0, Math.PI * 2);
       const speed = rand(8, 30);
@@ -55,7 +55,7 @@ export function createSparks(canvas: HTMLCanvasElement): Sparks {
         vy: Math.sin(angle) * speed - rand(4, 16) + vy * 0.12,
         size: Math.random() < 0.18 ? 2 : 1,
         color: Math.floor(Math.random() * 4),
-        life: rand(0.55, 1.2),
+        life: rand(0.4, 0.9),
         age: 0,
         phase: rand(0, 6.28),
       });

@@ -14,6 +14,12 @@ export interface Scene {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
+/** A spring that rocks a thing back to rest: stiffness and damping (under-damped, so it wobbles home). */
+const LEAN_SPRING = 38;
+const LEAN_DAMPING = 4.5;
+const FIREFLY_SPRING = 9;
+const FIREFLY_DAMPING = 3.2;
+
 export function createScene(canvas: HTMLCanvasElement): Scene {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2d canvas is not available");
@@ -26,6 +32,30 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
   let mid = new Int16Array(1);
   let front = new Int16Array(1);
   const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({ u: hash(i * 3 + 1), v: hash(i * 3 + 2) * 0.5 }));
+
+  // The pointer, and the small amount of state the scene keeps so things can react and then settle back.
+  let pointer: { x: number; y: number } | null = null;
+  /** How fast the pointer is moving (CSS pixels per second, smoothed) and when it last did. */
+  let pointerSpeed = 0;
+  let pointerAt = 0;
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const now = performance.now();
+    if (pointer) {
+      const v = Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) / Math.max(0.008, (now - pointerAt) / 1000);
+      pointerSpeed = pointerSpeed * 0.6 + v * 0.4;
+    }
+    pointerAt = now;
+    pointer = { x: e.clientX, y: e.clientY };
+  });
+  document.documentElement.addEventListener("mouseleave", () => (pointer = null));
+  /** A lens-and-ripple field that follows the pointer: it swells while the pointer sweeps and flattens when it rests. */
+  const field = { x: 0, y: 0, energy: 0 };
+  let lastT = 0;
+  let spin = 0.35;
+  const lean = TREES.map(() => ({ x: 0, v: 0 }));
+  const flies = Array.from({ length: 8 }, () => ({ ox: 0, oy: 0, vx: 0, vy: 0 }));
+  const foxHop = { t: -1, cool: 0 };
 
   function resize(): void {
     const width = canvas.parentElement?.clientWidth ?? window.innerWidth;
@@ -50,6 +80,18 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
   function draw(sky: Sky, t: number, animate: boolean): void {
     const d = img.data;
     d.fill(0);
+    const dt = animate ? Math.min(0.2, Math.max(0, t - lastT)) : 0;
+    lastT = t;
+    // The pointer in scene pixels (the page scrolls, so it is measured every frame), or null when away.
+    const rect = canvas.getBoundingClientRect();
+    const ptr = animate && pointer ? { x: (pointer.x - rect.left) / px, y: (pointer.y - rect.top) / px } : null;
+    /** 0 far from the pointer, rising to 1 right under it; `reach` is in CSS pixels. */
+    const nearTo = (x: number, y: number, reach: number): number => {
+      if (!ptr) return 0;
+      const dist = Math.hypot(x - ptr.x, y - ptr.y);
+      const r = reach / px;
+      return dist >= r ? 0 : (1 - dist / r) ** 2;
+    };
     const set = (x: number, y: number, c: RGB, a = 255) => {
       if (x < 0 || y < 0 || x >= W || y >= H) return;
       const i = (y * W + x) * 4;
@@ -81,7 +123,9 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
     stars.forEach((star, i) => {
       if (i / STAR_COUNT >= sky.stars) return;
       if (animate && Math.floor(tt * 2 + i * 1.7) % 9 === 0) return;
-      block(Math.floor(star.u * W), Math.floor(star.v * H), starCol, st, st);
+      // A star the pointer passes close to flares up for a moment.
+      const flare = nearTo(star.u * W, star.v * H, 55) > 0.2 ? 2 : 1;
+      block(Math.floor(star.u * W), Math.floor(star.v * H), starCol, st * flare, st * flare);
     });
 
     // Sun or crescent moon with a dithered halo.
@@ -171,9 +215,11 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       }
       const hubX = mx;
       const hubY = base - (rowsT + 2) * u;
-      const spin = tt * 0.5 + 0.35;
+      // The sails turn faster the closer the pointer comes, then slow back down.
+      if (animate) spin += (0.5 + nearTo(hubX, hubY, 160) * 7) * dt;
+      const spinNow = animate ? spin : 0.35;
       for (let arm = 0; arm < 4; arm++) {
-        const a = spin + (arm * Math.PI) / 2;
+        const a = spinNow + (arm * Math.PI) / 2;
         const dxu = Math.cos(a);
         const dyu = Math.sin(a);
         for (let i = 1; i <= 15; i++) {
@@ -194,7 +240,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       l: col(mix(leaf, "#000000", 0.3)),
       T: col(mix("#4a3526", sky.bg, 0.25)),
     };
-    for (const tree of TREES) {
+    for (const [ti, tree] of TREES.entries()) {
       const rows = TREE_SPRITES[tree.kind];
       const width = rows[0]?.length ?? 0;
       const ox = Math.round(tree.u * W - (width * sp) / 2);
@@ -202,8 +248,18 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       const oy = baseY - (rows.length - 2) * sp;
       const trunkRow = rows.findIndex((r) => r.includes("T"));
       const sway = animate && Math.floor(tt * 0.9 + tree.phase) % 3 === 0 ? sp : 0;
+      // A tree leans away from the pointer and rocks back to upright when it leaves.
+      const state = lean[ti];
+      if (state && dt > 0) {
+        const cx = ox + (width * sp) / 2;
+        const near = nearTo(cx, oy + (trunkRow * sp) / 2, 80);
+        const target = ptr && near > 0 ? Math.sign(cx - ptr.x || 1) * near * 3 : 0;
+        state.v += (LEAN_SPRING * (target - state.x) - LEAN_DAMPING * state.v) * dt;
+        state.x += state.v * dt;
+      }
       rows.forEach((row, ry) => {
-        const shift = ry < trunkRow - 2 ? sway : 0;
+        const lift = state && ry < trunkRow ? Math.round(state.x * clamp01((trunkRow - ry) / Math.max(1, trunkRow))) * sp : 0;
+        const shift = (ry < trunkRow - 2 ? sway : 0) + lift;
         for (let rx = 0; rx < row.length; rx++) {
           const ch = row[rx] ?? ".";
           const c = palette[ch];
@@ -234,7 +290,23 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       for (let i = 0; i < 8; i++) {
         const fx = Math.floor(hash(i + 40) * W + Math.sin(tt * 0.6 + i) * 3 * k);
         const fy = (front[Math.min(W - 1, Math.max(0, fx))] ?? 0) - 3 * k - Math.floor(hash(i + 70) * 9 * k) + Math.round(Math.cos(tt * 0.8 + i * 2) * k);
-        if (!animate || Math.sin(tt * 2.5 + i * 1.9) > -0.3) block(fx, fy, fly, st, st);
+        // Fireflies drift away from the pointer, lifted as if weightless, and float back.
+        const f = flies[i];
+        if (f && dt > 0) {
+          const near = nearTo(fx + f.ox, fy + f.oy, 70);
+          if (ptr && near > 0) {
+            const dx = fx + f.ox - ptr.x;
+            const dy = fy + f.oy - ptr.y;
+            const len = Math.hypot(dx, dy) || 1;
+            f.vx += (dx / len) * near * 260 * dt;
+            f.vy += (dy / len) * near * 260 * dt - near * 340 * dt;
+          }
+          f.vx += (-FIREFLY_SPRING * f.ox - FIREFLY_DAMPING * f.vx) * dt;
+          f.vy += (-FIREFLY_SPRING * f.oy - FIREFLY_DAMPING * f.vy) * dt;
+          f.ox += f.vx * dt;
+          f.oy += f.vy * dt;
+        }
+        if (!animate || Math.sin(tt * 2.5 + i * 1.9) > -0.3) block(fx + Math.round(f?.ox ?? 0), fy + Math.round(f?.oy ?? 0), fly, st, st);
       }
     }
 
@@ -245,7 +317,23 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       const p = (tt * 5 * k) % (2 * span);
       const goingRight = p < span;
       const fx = Math.round(W * 0.11 + (goingRight ? p : 2 * span - p));
-      const foot = (front[Math.min(W - 1, Math.max(0, fx))] ?? 0) + 1;
+      const baseFoot = (front[Math.min(W - 1, Math.max(0, fx))] ?? 0) + 1;
+      // The fox hops when the pointer comes close, then carries on.
+      const foxWidth = (frame[0]?.length ?? 0) * sp;
+      if (animate) {
+        if (foxHop.t >= 0) {
+          foxHop.t += dt;
+          if (foxHop.t > 0.55) {
+            foxHop.t = -1;
+            foxHop.cool = 0.7;
+          }
+        } else {
+          foxHop.cool = Math.max(0, foxHop.cool - dt);
+          if (ptr && foxHop.cool === 0 && Math.abs(fx + foxWidth / 2 - ptr.x) < 45 / px && Math.abs(baseFoot - 8 - ptr.y) < 60 / px) foxHop.t = 0;
+        }
+      }
+      const hop = foxHop.t >= 0 ? Math.round(Math.sin((Math.PI * foxHop.t) / 0.55) * 6 * sp) : 0;
+      const foot = baseFoot - hop;
       const dim = sky.stars * 0.5;
       const fox: Record<string, RGB> = {
         F: col(mix("#d2742f", sky.bg, dim)),
@@ -286,6 +374,56 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
           d[i + 1] = c[1];
           d[i + 2] = c[2];
         } else d[i + 3] = 0;
+      }
+    }
+
+    // Field distortion: pixels around the pointer are pulled toward it, like a lens, with rings rippling outward.
+    // It runs on the finished picture, so every pixel it moves is still one of the scene's own colours.
+    const sweeping = performance.now() - pointerAt < 120 ? pointerSpeed : 0;
+    if (dt > 0) {
+      field.energy = Math.max(field.energy * Math.exp(-2.4 * dt), clamp01(sweeping / 650));
+      if (ptr) {
+        if (field.energy < 0.03) {
+          field.x = ptr.x;
+          field.y = ptr.y;
+        } else {
+          const follow = 1 - Math.exp(-10 * dt);
+          field.x += (ptr.x - field.x) * follow;
+          field.y += (ptr.y - field.y) * follow;
+        }
+      }
+    }
+    if (field.energy > 0.03) {
+      const R = 125 / px;
+      const amp = 7 / px;
+      const wavelength = 15 / px;
+      const src = new Uint8ClampedArray(d);
+      const x0 = Math.max(0, Math.floor(field.x - R));
+      const x1 = Math.min(W - 1, Math.ceil(field.x + R));
+      const y0 = Math.max(0, Math.floor(field.y - R));
+      const y1 = Math.min(H - 1, Math.ceil(field.y + R));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - field.x;
+          const dy = y - field.y;
+          const r = Math.hypot(dx, dy);
+          if (r >= R || r < 0.5) continue;
+          const f = (1 - r / R) ** 1.6 * field.energy;
+          const lens = 1 - 0.4 * f;
+          const wave = Math.sin((r / wavelength) * Math.PI * 2 - tt * 9) * amp * f;
+          const sx = Math.round(field.x + dx * lens + (dx / r) * wave);
+          const sy = Math.round(field.y + dy * lens + (dy / r) * wave);
+          const i = (y * W + x) * 4;
+          if (sx < 0 || sy < 0 || sx >= W || sy >= H) {
+            d[i + 3] = 0;
+            continue;
+          }
+          const j = (sy * W + sx) * 4;
+          d[i] = src[j] ?? 0;
+          d[i + 1] = src[j + 1] ?? 0;
+          d[i + 2] = src[j + 2] ?? 0;
+          d[i + 3] = src[j + 3] ?? 0;
+        }
       }
     }
 
