@@ -14,6 +14,10 @@ bun run web:build    # static files in dist/
 
 `dist/` is plain static HTML, CSS and one script, so any static host works. Asset paths are relative, so it also works under a sub-path like `/garden/`.
 
+## Languages
+
+English is the page at `/`; European Portuguese is built at `/pt/`. The content lives in `src/infrastructure/content/alexProfile.ts` (English) and `alexProfilePt.ts` (Portuguese), and the page's own labels in `ui.ts`. A link in the top bar switches language and remembers the choice; a first-time visitor whose browser is set to Portuguese is sent to `/pt/`. To add another language, add a profile and a `UI` entry, then render it in `src/apps/web/build.ts`.
+
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/pages.yml`: install, typecheck, lint, build, then publish `dist/` to GitHub Pages at https://alex-quiterio.github.io/garden/.

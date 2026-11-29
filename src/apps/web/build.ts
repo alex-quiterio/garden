@@ -1,6 +1,8 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { composePage } from "@application/composePage";
 import { alexProfileSource } from "@infrastructure/content/alexProfile";
+import { alexProfileSourcePt } from "@infrastructure/content/alexProfilePt";
+import { UI } from "@infrastructure/content/ui";
 import { renderPage } from "@infrastructure/html/renderPage";
 
 const root = `${import.meta.dir}/../../..`;
@@ -29,8 +31,12 @@ export async function build(): Promise<void> {
   for (const file of assets) hash = Bun.hash(`${file}:${await Bun.file(`${dist}/${file}`).text()}`, hash) as bigint;
   const version = hash.toString(36).slice(0, 8);
 
-  const page = composePage(alexProfileSource);
-  await Bun.write(`${dist}/index.html`, renderPage(page, { timeZone: page.profile.timeZone, version }));
+  // English at the root, Portuguese one folder down; each page links to the other.
+  const en = composePage(alexProfileSource, "en");
+  await Bun.write(`${dist}/index.html`, renderPage(en, { timeZone: en.profile.timeZone, ui: UI.en, version, urls: { en: "./", pt: "pt/" } }));
+  const pt = composePage(alexProfileSourcePt, "pt");
+  await mkdir(`${dist}/pt`, { recursive: true });
+  await Bun.write(`${dist}/pt/index.html`, renderPage(pt, { timeZone: pt.profile.timeZone, ui: UI.pt, version, base: "../", urls: { en: "../", pt: "./" } }));
 }
 
 if (import.meta.main) {

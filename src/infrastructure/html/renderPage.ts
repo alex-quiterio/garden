@@ -1,3 +1,4 @@
+import type { Ui } from "@domain/locale";
 import type { Entry, Link } from "@domain/profile";
 import type { PageModel, PageSection } from "@application/composePage";
 import { PLANT_ORDER } from "@domain/pixel";
@@ -8,13 +9,13 @@ const escapeHtml = (s: string) =>
 
 const isExternal = (url: string) => url.startsWith("http");
 
-function renderEntry(e: Entry, index: number, offset: number): string {
+function renderEntry(e: Entry, index: number, offset: number, ui: Ui): string {
   const title = e.url
     ? `<a href="${escapeHtml(e.url)}"${isExternal(e.url) ? ' rel="noopener"' : ""}>${escapeHtml(e.title)}</a>`
     : escapeHtml(e.title);
   const meta = e.meta ? `<span class="meta">${escapeHtml(e.meta)}</span>` : "";
   const kind = PLANT_ORDER[(index + offset) % PLANT_ORDER.length] ?? "sprout";
-  return `<li class="entry${e.url ? " linked" : ""}"><span class="plant">${plantSvg(kind)}</span><div class="entry-body"><h3>${title}</h3>${meta}<p>${escapeHtml(e.body)}</p>${renderPoints(e.points)}${renderFormulas(e.formulas)}</div></li>`;
+  return `<li class="entry${e.url ? " linked" : ""}"><span class="plant">${plantSvg(kind)}</span><div class="entry-body"><h3>${title}</h3>${meta}<p>${escapeHtml(e.body)}</p>${renderPoints(e.points)}${renderFormulas(e.formulas, ui)}</div></li>`;
 }
 
 /** The greeting, with its closing full stop and the blinking cursor gathered into one spot that raises a pirate flag when hovered. */
@@ -31,12 +32,12 @@ function renderPoints(points?: string[]): string {
 }
 
 /** Folded away until asked for, so the entry reads as a short note first; a plain <details>, so it needs no script. */
-function renderFormulas(formulas?: { name: string; expr: string; note: string }[]): string {
+function renderFormulas(formulas: { name: string; expr: string; note: string }[] | undefined, ui: Ui): string {
   if (!formulas?.length) return "";
   const tiles = formulas
     .map((f) => `<li><span class="formula-name">${escapeHtml(f.name)}</span><code class="formula-expr">${escapeHtml(f.expr)}</code><span class="formula-note">${escapeHtml(f.note)}</span></li>`)
     .join("");
-  return `<details class="formulas-fold"><summary>show the rules <span class="fold-count">${formulas.length}</span></summary><ul class="formulas">${tiles}</ul></details>`;
+  return `<details class="formulas-fold"><summary>${escapeHtml(ui.showRules)} <span class="fold-count">${formulas.length}</span></summary><ul class="formulas">${tiles}</ul></details>`;
 }
 
 function renderTags(tags?: string[]): string {
@@ -44,10 +45,10 @@ function renderTags(tags?: string[]): string {
 }
 
 /** A case-study card: a tended plot with a name, what it is, what it proves and what it's made of. */
-function renderCard(e: Entry, index: number): string {
+function renderCard(e: Entry, index: number, ui: Ui): string {
   const kind = PLANT_ORDER[index % PLANT_ORDER.length] ?? "sprout";
   const title = e.url ? `<a ${linkAttrs(e.url)}>${escapeHtml(e.title)}</a>` : escapeHtml(e.title);
-  const more = e.url ? `<span class="card-more" aria-hidden="true">${e.url.includes("github.com") ? "source" : "open"} →</span>` : `<span class="card-more private">private</span>`;
+  const more = e.url ? `<span class="card-more" aria-hidden="true">${escapeHtml(e.url.includes("github.com") ? ui.cardSource : ui.cardOpen)} →</span>` : `<span class="card-more private">${escapeHtml(ui.cardPrivate)}</span>`;
   return `<li class="card${e.url ? " linked" : ""}">
     <div class="card-head"><span class="plant">${plantSvg(kind)}</span><div><h3>${title}</h3>${e.meta ? `<span class="meta">${escapeHtml(e.meta)}</span>` : ""}</div></div>
     <p>${escapeHtml(e.body)}</p>
@@ -56,13 +57,13 @@ function renderCard(e: Entry, index: number): string {
   </li>`;
 }
 
-function renderSection(s: PageSection): string {
+function renderSection(s: PageSection, ui: Ui): string {
   const intro = s.intro ? `<p class="section-intro">${escapeHtml(s.intro)}</p>` : "";
   const offset = (s.letter.charCodeAt(0) - 97) * 3;
   const list =
     s.layout === "cards"
-      ? `<ul class="cards">${s.entries.map(renderCard).join("")}</ul>`
-      : `<ul class="entries">${s.entries.map((e, i) => renderEntry(e, i, offset)).join("")}</ul>`;
+      ? `<ul class="cards">${s.entries.map((e, i) => renderCard(e, i, ui)).join("")}</ul>`
+      : `<ul class="entries">${s.entries.map((e, i) => renderEntry(e, i, offset, ui)).join("")}</ul>`;
   return `<section id="${s.id}" class="section">
   <h2><span class="letter" aria-hidden="true">${s.letter}.</span>${escapeHtml(s.title)}</h2>
   ${intro}
@@ -72,13 +73,13 @@ function renderSection(s: PageSection): string {
 
 const button = (l: Link, kind: "primary" | "ghost") => `<a class="btn btn-${kind}" ${linkAttrs(l.url)}>${escapeHtml(l.label)}</a>`;
 
-const LANDSCAPE = `<div class="sky-band">
-<canvas id="scene" class="scene" role="img" aria-label="A pixel-art hill with trees and a fox, under a sun or moon that follows the day or night setting"></canvas>
+const landscape = (ui: Ui): string => `<div class="sky-band">
+<canvas id="scene" class="scene" role="img" aria-label="${escapeHtml(ui.sceneTop)}"></canvas>
 </div>`;
 
 /** A banner between the two halves of the content: another stretch of country, with a flock of birds crossing it. */
-const LANDSCAPE_MID = `<div class="sky-band sky-band-mid">
-<canvas id="scene-mid" class="scene" role="img" aria-label="A pixel-art landscape with a flock of birds crossing the sky"></canvas>
+const landscapeMid = (ui: Ui): string => `<div class="sky-band sky-band-mid">
+<canvas id="scene-mid" class="scene" role="img" aria-label="${escapeHtml(ui.sceneMid)}"></canvas>
 </div>`;
 
 /** The same land, mirrored and without the windmill or the fox, closing the page above the footer. */
@@ -87,8 +88,22 @@ const LANDSCAPE_FOOT = `<div class="sky-band sky-band-foot">
 </div>`;
 
 /** `version` is appended to the stylesheet and script URLs, so a new deploy is never paired with a cached old stylesheet. */
-export function renderPage(page: PageModel, opts: { timeZone: string; version?: string }): string {
-  const asset = (path: string): string => (opts.version ? `${path}?v=${opts.version}` : path);
+export function renderPage(
+  page: PageModel,
+  opts: {
+    timeZone: string;
+    ui: Ui;
+    version?: string;
+    /** Path from this page up to the site root: empty for the English page, "../" for a page one folder down. */
+    base?: string;
+    /** Where this page's two languages live, relative to this page. */
+    urls: { en: string; pt: string };
+  },
+): string {
+  const { ui } = opts;
+  const base = opts.base ?? "";
+  const asset = (path: string): string => `${base}${path}${opts.version ? `?v=${opts.version}` : ""}`;
+  const other = ui.switchLang === "pt" ? opts.urls.pt : opts.urls.en;
   const { profile } = page;
   const menu = page.sections
     .filter((s) => s.inMenu)
@@ -114,12 +129,13 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
     name: profile.name,
     jobTitle: profile.role,
     description: profile.headline,
+    inLanguage: ui.htmlLang,
     address: { "@type": "PostalAddress", addressLocality: profile.place },
     sameAs: profile.links.filter((l) => isExternal(l.url)).map((l) => l.url),
   }).replace(/</g, "\\u003c");
 
   return `<!doctype html>
-<html lang="en" data-tz="${escapeHtml(opts.timeZone)}">
+<html lang="${escapeHtml(ui.htmlLang)}" data-tz="${escapeHtml(opts.timeZone)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -127,6 +143,9 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 <meta name="description" content="${escapeHtml(page.description)}" />
 <meta name="author" content="${escapeHtml(profile.name)}" />
 <meta property="og:type" content="profile" />
+<meta property="og:locale" content="${escapeHtml(ui.ogLocale)}" />
+<link rel="alternate" hreflang="en" href="${escapeHtml(opts.urls.en)}" />
+<link rel="alternate" hreflang="pt-PT" href="${escapeHtml(opts.urls.pt)}" />
 <meta property="og:title" content="${escapeHtml(page.documentTitle)}" />
 <meta property="og:description" content="${escapeHtml(page.description)}" />
 <meta name="twitter:card" content="summary" />
@@ -134,7 +153,7 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 <meta name="twitter:description" content="${escapeHtml(page.description)}" />
 <script type="application/ld+json">${jsonLd}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
-<link rel="preload" href="styles/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="${base}styles/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="${asset('styles/fonts.css')}" />
 <link rel="stylesheet" href="${asset('styles/tokens.css')}" />
 <link rel="stylesheet" href="${asset('styles/base.css')}" />
@@ -148,8 +167,9 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 <canvas id="sparks" class="sparks" aria-hidden="true"></canvas>
 <header class="top">
   <div class="bar">
-    <nav class="menu" aria-label="Sections">${menu}</nav>
-    <button type="button" id="mode" class="mode" aria-pressed="false" aria-label="Switch between day and night"><span id="mode-icon" aria-hidden="true"></span><span id="mode-label">day</span></button>
+    <nav class="menu" aria-label="${escapeHtml(ui.sectionsNav)}">${menu}</nav>
+    <a class="lang" href="${escapeHtml(other)}" hreflang="${escapeHtml(ui.switchLang)}" lang="${escapeHtml(ui.switchLang)}" aria-label="${escapeHtml(ui.switchAria)}">${escapeHtml(ui.switchLabel)}</a>
+    <button type="button" id="mode" class="mode" aria-pressed="false" aria-label="${escapeHtml(ui.modeSwitch)}" data-day="${escapeHtml(ui.day)}" data-night="${escapeHtml(ui.night)}"><span id="mode-icon" aria-hidden="true"></span><span id="mode-label">${escapeHtml(ui.day)}</span></button>
   </div>
 </header>
 <main>
@@ -159,21 +179,21 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
     <p class="headline">${escapeHtml(profile.headline)}</p>
     ${profile.intro.map((p) => `<p class="lead">${escapeHtml(p)}</p>`).join("")}
     <div class="actions">${button(profile.actions.primary, "primary")}${profile.actions.secondary.map((l) => button(l, "ghost")).join("")}</div>
-    <ul class="stats" aria-label="At a glance">${stats}</ul>
+    <ul class="stats" aria-label="${escapeHtml(ui.atAGlance)}">${stats}</ul>
     <ul class="facts">${facts}</ul>
   </section>
 </main>
-${LANDSCAPE}
+${landscape(ui)}
 <main>
-  ${firstHalf.map(renderSection).join("\n")}
+  ${firstHalf.map((sec) => renderSection(sec, ui)).join("\n")}
 </main>
-${LANDSCAPE_MID}
+${landscapeMid(ui)}
 <main>
-  ${secondHalf.map(renderSection).join("\n")}
+  ${secondHalf.map((sec) => renderSection(sec, ui)).join("\n")}
 </main>
 ${LANDSCAPE_FOOT}
 <footer class="foot">
-  <nav class="links" aria-label="Elsewhere">${links}</nav>
+  <nav class="links" aria-label="${escapeHtml(ui.elsewhere)}">${links}</nav>
   <p class="note">${escapeHtml(profile.closingNote)}</p>
 </footer>
 <script type="module" src="${asset('main.js')}"></script>

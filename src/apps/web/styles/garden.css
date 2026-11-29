@@ -15,6 +15,26 @@
   cursor: pointer;
 }
 
+/* The link to the other language, set like the day/night toggle. */
+.lang {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.25rem;
+  padding: 0.5rem 0.3rem;
+  font: 0.95rem/1 var(--pixel);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lang:hover,
+.lang:focus-visible {
+  color: var(--accent);
+}
+
 .mode:hover {
   color: var(--accent);
 }

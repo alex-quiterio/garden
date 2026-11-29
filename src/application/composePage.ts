@@ -1,3 +1,4 @@
+import type { Locale } from "@domain/locale";
 import type { Entry, Profile } from "@domain/profile";
 
 export interface PageSection {
@@ -11,6 +12,7 @@ export interface PageSection {
 }
 
 export interface PageModel {
+  locale: Locale;
   documentTitle: string;
   description: string;
   profile: Profile;
@@ -24,9 +26,10 @@ export interface ProfileSource {
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
 /** Use case: turn a profile into the page the visitor reads, lettering each section. */
-export function composePage(source: ProfileSource): PageModel {
+export function composePage(source: ProfileSource, locale: Locale = "en"): PageModel {
   const profile = source.load();
   return {
+    locale,
     documentTitle: `${profile.name} · ${profile.role}`,
     description: profile.headline,
     profile,

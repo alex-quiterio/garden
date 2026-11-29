@@ -1,8 +1,8 @@
 import type { Profile } from "@domain/profile";
 import type { ProfileSource } from "@application/composePage";
 
-const gh = (repo: string) => `https://github.com/alex-quiterio/${repo}`;
-const personalEmail = "alexandre@pm.me";
+export const gh = (repo: string) => `https://github.com/alex-quiterio/${repo}`;
+export const personalEmail = "alexandre@pm.me";
 
 export const alexProfile: Profile = {
   name: "alex quiterio",

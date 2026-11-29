@@ -5,6 +5,17 @@ import { createSparks } from "@apps/web/client/pixelSparks";
 import { createWeather } from "@apps/web/client/pixelWeather";
 
 const root = document.documentElement;
+
+// Language: remember an explicit choice, and send a first-time visitor whose browser is in Portuguese to the Portuguese page.
+const langLink = document.querySelector<HTMLAnchorElement>("a.lang");
+const LANG_KEY = "garden-lang";
+try {
+  langLink?.addEventListener("click", () => localStorage.setItem(LANG_KEY, langLink.getAttribute("hreflang")?.startsWith("pt") ? "pt" : "en"));
+  const onEnglishPage = root.lang === "en";
+  if (onEnglishPage && langLink && localStorage.getItem(LANG_KEY) === null && navigator.language.toLowerCase().startsWith("pt")) location.replace(langLink.href);
+} catch {
+  /* storage can be blocked: the page just stays in the language it was opened in */
+}
 const tz = root.dataset.tz ?? "Europe/Amsterdam";
 
 const modeButton = document.getElementById("mode") as HTMLButtonElement;
@@ -85,7 +96,7 @@ function paintCss(sky: Sky): void {
 
 function label(): void {
   modeIcon.innerHTML = night ? moonIcon : sunIcon;
-  modeLabel.textContent = night ? "night" : "day";
+  modeLabel.textContent = (night ? modeButton.dataset.night : modeButton.dataset.day) ?? "";
   modeButton.setAttribute("aria-pressed", String(night));
 }
 
