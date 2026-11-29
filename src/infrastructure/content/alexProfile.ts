@@ -15,7 +15,6 @@ export const alexProfile: Profile = {
   intro: [
     "At Seenons I own the core platform behind a circular economy for business waste, and build the agent pipelines that take a GitHub issue to a reviewed pull request. Before that I spent five years at Catawiki, helping break a marketplace with millions of monthly users into team-owned services.",
   ],
-  availability: "open to staff+ roles · distributed systems, AI, autonomy",
   actions: {
     primary: { label: "get in touch", url: `mailto:${personalEmail}?subject=hello%20alex` },
     secondary: [
@@ -25,7 +24,7 @@ export const alexProfile: Profile = {
     ],
   },
   stats: [
-    { value: "owner", label: "of the core platform the company runs on" },
+    { value: "steward", label: "of the core platform the company runs on" },
     { value: "millions", label: "of monthly users on a marketplace I helped split into services" },
     { value: "minutes", label: "to ship what used to take hours" },
     { value: "early", label: "engineer who built the team that followed" },
@@ -58,7 +57,7 @@ export const alexProfile: Profile = {
         {
           title: "technical leadership",
           meta: "staff engineer",
-          body: "Technical owner of the core platform, and a reviewer on much of what ships to it. I design the interview loop and onboarding, run architecture workshops and pairing, and raise engineers who outgrow their roles.",
+          body: "Technical steward of the core platform, and a reviewer on much of what ships to it. I design the interview loop and onboarding, run architecture workshops and pairing, and raise engineers who outgrow their roles.",
           points: ["led a cross-functional marketplace team", "mentored engineers into senior roles", "designed the hiring loop and onboarding"],
         },
       ],
@@ -133,7 +132,7 @@ export const alexProfile: Profile = {
         {
           title: "Staff Engineer, Seenons",
           meta: "2022 – now · Amsterdam · climate tech",
-          body: "Technical owner of the core platform behind a circular economy for business waste, connecting businesses with specialised waste collectors.",
+          body: "Technical steward of the core platform behind a circular economy for business waste, connecting businesses with specialised waste collectors.",
           points: [
             "designed the event-driven order and collection model every transaction flows through",
             "one monorepo and one CI pipeline, so deploys take minutes, not hours",
