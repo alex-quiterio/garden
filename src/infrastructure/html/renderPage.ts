@@ -65,7 +65,7 @@ export function renderPage(page: PageModel, opts: { timeZone: string }): string 
   const menu = page.sections
     .filter((s) => s.inMenu)
     .map((s) => `<a href="#${s.id}"><span class="letter">${s.letter}.</span> ${escapeHtml(s.title)}</a>`)
-    .join("") + `<a href="#contact" class="menu-cta">hire me</a>`;
+    .join("") + `<a href="#contact" class="menu-cta">say ola</a>`;
   const links = profile.links
     .map((l) => `<a href="${escapeHtml(l.url)}"${isExternal(l.url) ? ' rel="noopener"' : ""}>${escapeHtml(l.label)}</a>`)
     .join("");
