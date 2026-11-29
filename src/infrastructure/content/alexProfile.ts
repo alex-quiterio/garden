@@ -193,34 +193,10 @@ export const alexProfile: Profile = {
       intro: "Smaller things, mostly open, each built to understand something.",
       entries: [
         {
-          title: "daily sky wheel",
-          url: "https://alex-quiterio.github.io/daily-sky-wheel/",
-          meta: "TypeScript · live",
-          body: "The astrology chart for any day and place, drawn live in your browser.",
-        },
-        {
-          title: "precog trend radar",
-          url: "https://alex-quiterio.github.io/precog-trend-radar/",
-          meta: "Vue · live",
-          body: "A personal situation room: pick a channel, get the gist of what is moving in the topics you care about.",
-        },
-        {
-          title: "gatecast",
-          url: "https://alex-quiterio.github.io/gatecast/",
-          meta: "TypeScript · live",
-          body: "Cast your Human Design chart in the browser: BodyGraph, gate wheel, comparisons and meanings. Nothing leaves your device.",
-        },
-        {
           title: "wayfarer's atlas",
           url: "https://alex-quiterio.github.io/wayfarers-atlas/",
           meta: "TypeScript · canvas · live",
           body: "My notebook of 900+ notes drawn as a fantasy continent: seven realms, regions with keepers, roads that read across them, and question marks at sea where the notes point past themselves. It teaches back: lands stay under fog until you read them, a keeper asks what you remember before each note opens, and you can write the sentence that bridges two distant ideas.",
-        },
-        {
-          title: "lock-guard",
-          url: gh("lock-guard"),
-          meta: "Swift",
-          body: "Tells you if someone touched your Mac while the screen was locked.",
         },
         {
           title: "pixel splat zoo",
@@ -233,30 +209,6 @@ export const alexProfile: Profile = {
           url: gh("hearth"),
           meta: "TypeScript · Claude",
           body: "A local dashboard with Claude in a side panel, running the same agent skills as the terminal.",
-        },
-        {
-          title: "murmuration",
-          url: gh("murmuration"),
-          meta: "TypeScript",
-          body: "Starling murmurations as boids with topological k-nearest neighbours: emergent flight, simulated.",
-        },
-        {
-          title: "mood-tracker",
-          url: gh("mood-tracker"),
-          meta: "React Native · AI",
-          body: "A private mood journal whose data never leaves the device, turning each week into a reflection prompt for Claude.",
-        },
-        {
-          title: "gratitude-trail",
-          url: gh("gratitude-trail"),
-          meta: "Web",
-          body: "A physical gratitude card with a QR code, growing an append-only timeline of everyone who holds it.",
-        },
-        {
-          title: "playgrounds",
-          url: gh("playgrounds"),
-          meta: "C · Go · Ruby · Prolog · Lisp",
-          body: "Small algorithm and language exercises, each with its own tests.",
         },
         {
           title: "smaller experiments",
