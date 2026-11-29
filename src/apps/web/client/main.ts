@@ -79,7 +79,7 @@ if ("IntersectionObserver" in window) {
 }
 const visible = (c: HTMLCanvasElement | null): boolean => c !== null && (!("IntersectionObserver" in window) || onScreen.has(c));
 const weather = createWeather(weatherCanvas, season);
-/** Sparks that fly off the pointer, mouse or finger, unless motion is reduced. */
+/** Sparks that fly off the mouse (never a finger), unless motion is reduced. */
 const sparks = sparksCanvas && !reduceMotion.matches ? createSparks(sparksCanvas) : null;
 
 function paintCss(sky: Sky): void {

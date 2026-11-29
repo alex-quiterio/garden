@@ -1,5 +1,5 @@
 import type { Sky } from "@domain/sky";
-import { onPointerMove, onPointerTap } from "@apps/web/client/pointer";
+import { onPointerMove } from "@apps/web/client/pointer";
 
 /** One canvas pixel is this many CSS pixels wide, so each spark is a chunky square like the rest of the garden. */
 const PX = 3;
@@ -32,8 +32,8 @@ const NIGHT = ["#ffe9a8", "#f2d36b", "#bcd4ff", "#ffffff"];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /**
- * Pixel sparks that fly off the pointer as it moves: they shoot out, arc down, flicker and go out.
- * Nothing is drawn until the pointer moves, and holding still lets the last ones die away.
+ * Pixel sparks that fly off the mouse as it moves: they shoot out, arc down, flicker and go out.
+ * Nothing is drawn until the mouse moves, and holding still lets the last ones die away. Touch never makes sparks.
  */
 export function createSparks(canvas: HTMLCanvasElement): Sparks {
   const ctx = canvas.getContext("2d");
@@ -62,16 +62,14 @@ export function createSparks(canvas: HTMLCanvasElement): Sparks {
     }
   }
 
-  onPointerMove((x, y, dx, dy, dt) => {
+  // The mouse only: on a phone a finger scrolls the page, and sparks there would get in the way.
+  onPointerMove((x, y, dx, dy, dt, touch) => {
+    if (touch) return;
     carried += Math.hypot(dx, dy);
     while (carried >= SPACING) {
       carried -= SPACING;
       burst(x, y, dx / dt / PX, dy / dt / PX);
     }
-  });
-  // A finger landing on the screen throws a small handful at once.
-  onPointerTap((x, y) => {
-    for (let i = 0; i < 9; i++) burst(x, y, 0, 0);
   });
 
   function resize(): void {

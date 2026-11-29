@@ -1,6 +1,6 @@
 /**
- * One place that knows where the pointer is, whether it is a mouse or a finger. The weather pixels, the sparks and
- * the landscape banners all read from it, so touching the screen disturbs them the way the mouse does.
+ * One place that knows where the pointer is, whether it is a mouse or a finger. The weather pixels and the landscape
+ * banners read from it, so touching the screen disturbs them the way the mouse does. The sparks follow the mouse only.
  */
 export interface LivePointer {
   /** True while a mouse is over the page or a finger is down. */
@@ -17,17 +17,13 @@ export interface LivePointer {
 
 export const live: LivePointer = { present: false, x: 0, y: 0, vx: 0, vy: 0, at: 0, tapAt: -10 };
 
-type MoveFn = (x: number, y: number, dx: number, dy: number, dt: number) => void;
-type TapFn = (x: number, y: number) => void;
+type MoveFn = (x: number, y: number, dx: number, dy: number, dt: number, touch: boolean) => void;
 const moves = new Set<MoveFn>();
-const taps = new Set<TapFn>();
 
-/** Called as the pointer travels, with how far and how long since the last move. */
+/** Called as the pointer travels, with how far and how long since the last move, and whether a finger moved it. */
 export const onPointerMove = (fn: MoveFn): void => void moves.add(fn);
-/** Called when a finger first touches the screen. */
-export const onPointerTap = (fn: TapFn): void => void taps.add(fn);
 
-function moveTo(x: number, y: number): void {
+function moveTo(x: number, y: number, touch: boolean): void {
   const now = performance.now() / 1000;
   const was = live.present;
   const dt = was ? Math.max(0.008, now - live.at) : 0.1;
@@ -39,7 +35,7 @@ function moveTo(x: number, y: number): void {
   live.y = y;
   live.at = now;
   live.present = true;
-  for (const fn of moves) fn(x, y, dx, dy, dt);
+  for (const fn of moves) fn(x, y, dx, dy, dt, touch);
 }
 
 let tracking = false;
@@ -50,7 +46,7 @@ export function trackPointer(): void {
   tracking = true;
   // A mouse or pen. Fingers are handled below, because pointer events stop when the browser starts to scroll.
   window.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "touch") moveTo(e.clientX, e.clientY);
+    if (e.pointerType !== "touch") moveTo(e.clientX, e.clientY, false);
   });
   document.documentElement.addEventListener("mouseleave", () => (live.present = false));
 
@@ -64,9 +60,8 @@ export function trackPointer(): void {
       const p = touch(e);
       if (!p) return;
       live.present = false; // a new touch starts fresh, not as a leap from the last one
-      moveTo(p.x, p.y);
+      moveTo(p.x, p.y, true);
       live.tapAt = performance.now() / 1000;
-      for (const fn of taps) fn(p.x, p.y);
     },
     { passive: true },
   );
@@ -74,7 +69,7 @@ export function trackPointer(): void {
     "touchmove",
     (e) => {
       const p = touch(e);
-      if (p) moveTo(p.x, p.y);
+      if (p) moveTo(p.x, p.y, true);
     },
     { passive: true },
   );
