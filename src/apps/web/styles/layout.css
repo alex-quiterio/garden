@@ -162,14 +162,13 @@ main,
   }
 
   .foot > .links,
-  .foot > .epigraph,
   .foot > .note {
     grid-column: 1;
   }
 
   .foot > .note.energy {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 2;
     justify-self: end;
     max-width: 26rem;
     margin-top: 0.2rem;
@@ -177,9 +176,11 @@ main,
   }
 }
 
-/* A line from someone else, between the links and the closing note. */
+/* A line from someone else, under a section's intro. */
 .epigraph {
-  margin: 0 0 1.25rem;
+  margin: 1.25rem 0 2rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
   max-width: 36rem;
 }
 

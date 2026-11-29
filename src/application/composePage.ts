@@ -1,11 +1,12 @@
 import type { Locale } from "@domain/locale";
-import type { Entry, Profile } from "@domain/profile";
+import type { Entry, Epigraph, Profile } from "@domain/profile";
 
 export interface PageSection {
   id: string;
   letter: string;
   title: string;
   intro?: string;
+  epigraph?: Epigraph;
   layout: "garden" | "cards";
   inMenu: boolean;
   entries: Entry[];

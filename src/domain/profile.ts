@@ -11,10 +11,18 @@ export interface Entry {
   formulas?: { name: string; expr: string; note: string }[];
 }
 
+/** A line from someone else, set apart under a section's intro. */
+export interface Epigraph {
+  text: string;
+  author: string;
+  source?: string;
+}
+
 export interface Section {
   id: string;
   title: string;
   intro?: string;
+  epigraph?: Epigraph;
   /** "garden" is the plant-bed list; "cards" is a grid of case-study cards. */
   layout?: "garden" | "cards";
   /** Leave out of the top menu to keep it short; the section still renders. */
@@ -49,7 +57,5 @@ export interface Profile {
   timeZone: string;
   sections: Section[];
   links: Link[];
-  /** A line from someone else, shown in the footer above the closing note. */
-  epigraph?: { text: string; author: string; source?: string };
   closingNote: string;
 }

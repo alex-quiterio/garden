@@ -60,6 +60,9 @@ function renderCard(e: Entry, index: number, ui: Ui): string {
 
 function renderSection(s: PageSection, ui: Ui): string {
   const intro = s.intro ? `<p class="section-intro">${escapeHtml(s.intro)}</p>` : "";
+  const epigraph = s.epigraph
+    ? `<figure class="epigraph"><blockquote><p>${escapeHtml(s.epigraph.text)}</p></blockquote><figcaption>${escapeHtml(s.epigraph.author)}${s.epigraph.source ? `, <cite>${escapeHtml(s.epigraph.source)}</cite>` : ""}</figcaption></figure>`
+    : "";
   const offset = (s.letter.charCodeAt(0) - 97) * 3;
   const list =
     s.layout === "cards"
@@ -68,6 +71,7 @@ function renderSection(s: PageSection, ui: Ui): string {
   return `<section id="${s.id}" class="section">
   <h2><span class="letter" aria-hidden="true">${s.letter}.</span>${escapeHtml(s.title)}</h2>
   ${intro}
+  ${epigraph}
   ${list}
 </section>`;
 }
@@ -204,11 +208,6 @@ ${landscapeMid(ui)}
 ${LANDSCAPE_FOOT}
 <footer class="foot">
   <nav class="links" aria-label="${escapeHtml(ui.elsewhere)}">${links}</nav>
-  ${
-    profile.epigraph
-      ? `<figure class="epigraph"><blockquote><p>${escapeHtml(profile.epigraph.text)}</p></blockquote><figcaption>${escapeHtml(profile.epigraph.author)}${profile.epigraph.source ? `, <cite>${escapeHtml(profile.epigraph.source)}</cite>` : ""}</figcaption></figure>`
-      : ""
-  }
   <p class="note">${escapeHtml(profile.closingNote)}</p>
   ${energyNote(ui, opts.firstVisitBytes)}
 </footer>

@@ -226,6 +226,7 @@ export const alexProfilePt: Profile = {
       id: "wondering",
       title: "Questionando",
       intro: "Perguntas em aberto do meu caderno, aquelas para onde as notas apontam mas ainda não respondem. Cada uma liga ao seu lugar no mapa (em inglês).",
+      epigraph: { text: "A atenção é o princípio da devoção.", author: "Mary Oliver", source: "Upstream" },
       entries: [
         {
           title: "será uma base de código um sistema viável?",
@@ -299,7 +300,6 @@ export const alexProfilePt: Profile = {
     { label: "x", url: "https://x.com/ariel_quixote" },
     { label: "email", url: `mailto:${personalEmail}` },
   ],
-  epigraph: { text: "A atenção é o princípio da devoção.", author: "Mary Oliver", source: "Upstream" },
   closingNote:
     "Este jardim segue o céu sobre Amesterdão. Muda a hora ou a estação aqui em cima e a colina, a árvore e a luz mudam com ela.",
 };

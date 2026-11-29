@@ -235,6 +235,7 @@ export const alexProfile: Profile = {
       id: "wondering",
       title: "wondering",
       intro: "Open questions from my notebook, the ones its notes point toward but do not answer yet. Each links to its place on the map.",
+      epigraph: { text: "Attention is the beginning of devotion.", author: "Mary Oliver", source: "Upstream" },
       entries: [
         {
           title: "is a codebase a viable system?",
@@ -308,7 +309,6 @@ export const alexProfile: Profile = {
     { label: "x", url: "https://x.com/ariel_quixote" },
     { label: "email", url: `mailto:${personalEmail}` },
   ],
-  epigraph: { text: "Attention is the beginning of devotion.", author: "Mary Oliver", source: "Upstream" },
   closingNote:
     "This garden follows the sky over Amsterdam. Move the hour or the season above and the hill, the tree and the light change with it.",
 };
