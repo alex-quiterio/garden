@@ -7,6 +7,8 @@ export interface Entry {
   points?: string[];
   /** Small labels, shown as pixel chips. */
   tags?: string[];
+  /** Formulas shown under the body: a short name and the expression, in plain text. */
+  formulas?: { name: string; expr: string }[];
 }
 
 export interface Section {

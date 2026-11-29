@@ -280,7 +280,19 @@ export const alexProfile: Profile = {
       entries: [
         { title: "volunteer engineer, FoodCoop Amsterdam", meta: "2018 – 2021", body: "Led two volunteers building the coop's Rails system: inventory for thousands of products and role-based access for hundreds of members." },
         { title: "maths tutor, Academia do Futuro", meta: "2014 – 2016 · Lisbon", body: "Free tutoring for children at risk of leaving school." },
-        { title: "emergence", body: "How simple local rules become flocks, networks and communities." },
+        {
+          title: "emergence",
+          body: "How simple local rules become flocks, networks and communities. Each rule below fits on a line, and none of them mentions the pattern it produces.",
+          formulas: [
+            { name: "flocking (boids)", expr: "v ← v + a·cohesion + b·separation + c·alignment, over the ~7 nearest birds" },
+            { name: "game of life", expr: "live cell survives with 2 or 3 live neighbours; dead cell is born with exactly 3" },
+            { name: "rule 110", expr: "sₜ₊₁(i) = f( sₜ(i−1), sₜ(i), sₜ(i+1) ), one byte of rule, and it can compute anything" },
+            { name: "chaos from one line", expr: "xₙ₊₁ = r · xₙ · (1 − xₙ), steady for small r, chaotic past r ≈ 3.57" },
+            { name: "segregation (Schelling)", expr: "move if the share of like neighbours < τ; a mild τ ≈ ⅓ already sorts a whole city" },
+            { name: "synchrony (Kuramoto)", expr: "dθᵢ/dt = ωᵢ + (K/N) · Σⱼ sin(θⱼ − θᵢ), fireflies lock in step once K passes a threshold" },
+            { name: "rich get richer", expr: "P(new link goes to i) ∝ kᵢ, which grows hubs with P(k) ~ k⁻³" },
+          ],
+        },
         { title: "music as code", body: "Songs as short programs that loop, build and fall away." },
         { title: "making with hands", body: "Learning stone, wood and soil as slowly as the screen work is fast, with a pull toward rural Portugal." },
         { title: "active hope", body: "Choosing to act as if the good outcome is possible, and tending the small things that make it likelier." },

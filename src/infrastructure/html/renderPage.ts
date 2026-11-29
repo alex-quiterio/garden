@@ -14,13 +14,19 @@ function renderEntry(e: Entry, index: number, offset: number): string {
     : escapeHtml(e.title);
   const meta = e.meta ? `<span class="meta">${escapeHtml(e.meta)}</span>` : "";
   const kind = PLANT_ORDER[(index + offset) % PLANT_ORDER.length] ?? "sprout";
-  return `<li class="entry${e.url ? " linked" : ""}"><span class="plant">${plantSvg(kind)}</span><div class="entry-body"><h3>${title}</h3>${meta}<p>${escapeHtml(e.body)}</p>${renderPoints(e.points)}</div></li>`;
+  return `<li class="entry${e.url ? " linked" : ""}"><span class="plant">${plantSvg(kind)}</span><div class="entry-body"><h3>${title}</h3>${meta}<p>${escapeHtml(e.body)}</p>${renderPoints(e.points)}${renderFormulas(e.formulas)}</div></li>`;
 }
 
 const linkAttrs = (url: string) => `href="${escapeHtml(url)}"${isExternal(url) ? ' rel="noopener"' : ""}`;
 
 function renderPoints(points?: string[]): string {
   return points?.length ? `<ul class="points">${points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>` : "";
+}
+
+function renderFormulas(formulas?: { name: string; expr: string }[]): string {
+  return formulas?.length
+    ? `<dl class="formulas">${formulas.map((f) => `<div><dt>${escapeHtml(f.name)}</dt><dd>${escapeHtml(f.expr)}</dd></div>`).join("")}</dl>`
+    : "";
 }
 
 function renderTags(tags?: string[]): string {
