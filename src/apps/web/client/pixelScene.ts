@@ -280,7 +280,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
 
     // Moinho saloio: a whitewashed round tower with a thatched cone and cloth sails.
     if (windmill) {
-      const night = 0.1 + sky.stars * 0.78;
+      // Whitewash catches the moonlight, so the mill dims less than the land around it.
+      const night = 0.1 + sky.stars * 0.64;
       const wall = col(mix("#f6f1e6", sky.bg, night));
       const shade = col(mix("#d6cdbb", sky.bg, night));
       const band = col(mix("#3f6aa8", sky.bg, night));
@@ -451,11 +452,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     // Four colours only: paper (transparent) plus three shades.
     // Tone becomes the choice between them, with ordered dither at the borders.
     const paper = col(sky.bg);
-    // By day: sand, terracotta, deep brown. By night: two indigos and the pale ink of the stars,
-    // so the land stays a dark silhouette and only the sky lights remain bright.
+    // By day: sand, terracotta, deep brown. By night: two moonlit blues and the pale ink of the stars,
+    // light enough that hills, trees and the mill stay apart from the sky and from each other.
     const nt = clamp01(sky.stars * 1.5);
     const dayRamp = [mix(sky.hill1, sky.accent, 0.3), sky.accent, mix(sky.accent, sky.ink, 0.65)];
-    const nightRamp = [mix(sky.bg, "#4f5fc4", 0.22), mix(sky.bg, "#4f5fc4", 0.5), sky.ink];
+    const nightRamp = [mix(sky.bg, "#5a6fd6", 0.34), mix(sky.bg, "#7f92ea", 0.6), sky.ink];
     const ramp = dayRamp.map((c, i) => col(mix(c, nightRamp[i] ?? c, nt)));
     const dist = (r: number, g: number, b: number) => Math.hypot(r - paper[0], g - paper[1], b - paper[2]);
     const topDist = Math.max(1, dist(...(ramp[2] ?? paper)));
@@ -464,7 +465,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
         const i = (y * W + x) * 4;
         if (d[i + 3] === 0) continue;
         const far = dist(d[i] ?? 0, d[i + 1] ?? 0, d[i + 2] ?? 0) / topDist;
-        const tone = far < 0.03 ? 0 : Math.min(1, Math.sqrt(far) * 1.15);
+        // At night the land sits close to the sky colour, so tones are stretched to keep shapes apart.
+        const tone = far < 0.03 ? 0 : Math.min(1, Math.sqrt(far) * (1.15 + 0.22 * nt));
         const level = Math.floor(tone * ramp.length + bayer(x + 2, y + 1));
         const c = level > 0 ? ramp[Math.min(ramp.length, level) - 1] : undefined;
         if (c) {
