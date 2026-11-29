@@ -298,7 +298,6 @@ export const alexProfilePt: Profile = {
     { label: "substack", url: "https://substack.com/@arielquixote" },
     { label: "soundcloud", url: "https://soundcloud.com/ariel-quixote" },
     { label: "x", url: "https://x.com/ariel_quixote" },
-    { label: "email", url: `mailto:${personalEmail}` },
   ],
   closingNote:
     "Este jardim segue o céu sobre Amesterdão. Muda a hora ou a estação aqui em cima e a colina, a árvore e a luz mudam com ela.",
