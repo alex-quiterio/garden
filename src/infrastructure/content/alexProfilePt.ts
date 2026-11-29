@@ -16,7 +16,7 @@ export const alexProfilePt: Profile = {
     "Por baixo disto, continuo a questionar. Mantenho um caderno com mais de 900 notas sobre mente, ecologia, poder e sentido, e fascina-me a emergência: como regras locais simples se tornam bandos, redes e comunidades. Procuro viver com esperança ativa, no sentido de Joanna Macy: agir como se o bom desfecho fosse possível e cuidar das pequenas coisas que o tornam mais provável. Longe do ecrã, estou a aprender pedra, madeira e terra, tão devagar quanto o trabalho de ecrã é rápido, com uma vontade de ir para o Portugal rural.",
   ],
   actions: {
-    primary: { label: "falar comigo", url: `mailto:${personalEmail}?subject=ola%20alex` },
+    primary: { label: "Contacta-me", url: `mailto:${personalEmail}?subject=ola%20alex` },
     secondary: [
       { label: "trabalho selecionado", url: "#work" },
       { label: "linkedin", url: "https://www.linkedin.com/in/alexandrequiterio/" },
@@ -33,7 +33,7 @@ export const alexProfilePt: Profile = {
   sections: [
     {
       id: "impact",
-      title: "o que trago",
+      title: "o que trago quando me involvo num projeto",
       intro: "O trabalho para o qual sou contratado, e o que uma equipa recebe no primeiro dia.",
       entries: [
         {
@@ -169,7 +169,7 @@ export const alexProfilePt: Profile = {
     },
     {
       id: "principles",
-      title: "como trabalho",
+      title: "A minha forma de trabalhar",
       entries: [
         { title: "tornar o invisível visível", body: "Mostrar o que o router consegue ver, o que o bloco contém, o que o agente fez. A confiança segue a visão." },
         { title: "pequeno o suficiente para ler", body: "Um Lisp que se lê de uma assentada, um protocolo que cabe na cabeça. O que cabe na cabeça consegue-se corrigir." },
@@ -224,7 +224,7 @@ export const alexProfilePt: Profile = {
     },
     {
       id: "wondering",
-      title: "a questionar",
+      title: "Questionando",
       intro: "Perguntas em aberto do meu caderno, aquelas para onde as notas apontam mas ainda não respondem. Cada uma liga ao seu lugar no mapa (em inglês).",
       entries: [
         {
