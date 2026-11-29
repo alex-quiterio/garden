@@ -210,8 +210,8 @@ export const alexProfile: Profile = {
         {
           title: "wayfarer's atlas",
           url: "https://alex-quiterio.github.io/wayfarers-atlas/",
-          meta: "JavaScript · live",
-          body: "An interactive map of a notebook.",
+          meta: "TypeScript · canvas · live",
+          body: "My notebook of 900+ notes drawn as a fantasy continent: seven realms, regions with keepers, roads that read across them, and question marks at sea where the notes point past themselves. It teaches back: lands stay under fog until you read them, a keeper asks what you remember before each note opens, and you can write the sentence that bridges two distant ideas.",
         },
         {
           title: "lock-guard",
@@ -272,6 +272,49 @@ export const alexProfile: Profile = {
           title: "transmissions on Medium",
           url: "https://medium.com/@arielquixote",
           body: "Essays and field notes, written when something has finished growing.",
+        },
+      ],
+    },
+    {
+      id: "wondering",
+      title: "wondering",
+      intro: "Open questions from my notebook, the ones its notes point toward but do not answer yet. Each links to its place on the map.",
+      entries: [
+        {
+          title: "is a codebase a viable system?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/software-as-a-living-system",
+          meta: "cybernetics · software",
+          body: "Cybernetics and software architecture sit in different domains. Does Beer's viable system model describe an organisation's code, and what does Ashby's law of requisite variety say about where team and service boundaries belong?",
+        },
+        {
+          title: "do machines ever have a lack?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/machine-subjects",
+          meta: "agents · psychoanalysis",
+          body: "Does a long-running agent's model of its overseers ever reorganise its values, not just its actions, beyond what training asked for? Memory and multi-agent systems are where I would watch.",
+        },
+        {
+          title: "which weeds are doing a job?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/weeds-that-work",
+          meta: "land · practice",
+          body: "List the ten commonest weeds on my plot, say what each one does, and weed only the ones that fail.",
+        },
+        {
+          title: "what does the next puddle say?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/a-puddle-as-my-first-wave-tank",
+          meta: "water · practice",
+          body: "The physics is the same from a kitchen glass to the Arctic Sea. Drop a pebble, blow across it, sketch the ripples, and say which is the wave and which is the swell.",
+        },
+        {
+          title: "what is colonial inhabitation at home?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/decolonial-ecology-at-home",
+          meta: "ecology · Portugal",
+          body: "What does it look like in Portugal's interior, emptied toward Lisbon and planted with eucalyptus for pulp, and in Dutch waste shipped to poorer ports?",
+        },
+        {
+          title: "what comes after sufficiency?",
+          url: "https://alex-quiterio.github.io/wayfarers-atlas/#frontier/after-sufficiency",
+          meta: "economics",
+          body: "Sobriété, money as a claim on the future, and rent seeking as net energy plateaus all point at post-growth economics. My notebook has no note on it yet.",
         },
       ],
     },
