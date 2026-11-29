@@ -173,7 +173,7 @@ main,
 /* Phones: tighter rhythm, and a fade that shows the menu scrolls. */
 @media (max-width: 36rem) {
   :root {
-    --gutter: 20px;
+    --gutter: 16px;
   }
 
   .menu {

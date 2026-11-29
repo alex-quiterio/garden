@@ -22,7 +22,7 @@
   --blossom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cg fill='%23e58aa8'%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3C/g%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f2b84b'/%3E%3C/svg%3E");
 
   --gutter: 24px;
-  --measure: 66rem;
+  --measure: 80rem;
   --radius: 16px;
 
   /* Derived surfaces: a touch darker than paper by day, a touch lighter by night. */

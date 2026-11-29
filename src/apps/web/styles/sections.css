@@ -36,7 +36,7 @@
 /* A bed of plants: each entry is something growing, not a box. */
 .entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
   gap: 2.25rem 3.5rem;
   margin-top: 1.75rem;
 }
