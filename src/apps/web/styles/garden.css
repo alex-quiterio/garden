@@ -79,3 +79,81 @@
     white-space: nowrap;
   }
 }
+
+/* Hover the full stop or the blinking cursor after the greeting and a pirate flag is planted there. */
+.hero-end {
+  position: relative;
+  display: inline-block;
+  padding: 0.2em 0.35em 0.1em 0.1em;
+  margin: -0.2em -0.35em -0.1em -0.1em;
+  cursor: pointer;
+}
+
+.flag {
+  position: absolute;
+  left: 0.55em;
+  bottom: 0.18em;
+  line-height: 0;
+  transform-origin: 0 100%;
+  transform: scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s steps(5), opacity 0.2s steps(3);
+}
+
+.hero-end:hover .flag,
+.hero-end:active .flag {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.flag-svg {
+  display: block;
+  overflow: visible;
+}
+
+.flag-pole {
+  fill: color-mix(in srgb, var(--ink) 70%, var(--hill-2));
+}
+
+.flag-edge {
+  fill: var(--accent);
+}
+
+.flag-black {
+  fill: #17120e;
+}
+
+.flag-bone {
+  fill: #f2ead3;
+}
+
+.hero-end:hover .flag-cloth {
+  animation: flutter 0.5s steps(1) infinite;
+}
+
+@keyframes flutter {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(0.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag {
+    transition: none;
+  }
+  .hero-end:hover .flag-cloth {
+    animation: none;
+  }
+}
+
+/* The flag is planted where the cursor blinks, so the cursor steps aside while it flies. */
+.hero-end:hover .cursor,
+.hero-end:active .cursor {
+  visibility: hidden;
+  animation: none;
+}

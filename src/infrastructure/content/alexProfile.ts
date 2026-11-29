@@ -13,7 +13,8 @@ export const alexProfile: Profile = {
   place: "Amsterdam",
   timeZone: "Europe/Amsterdam",
   intro: [
-    "At Seenons I steward the core platform behind a circular economy for business waste, and build the agent pipelines that take a GitHub issue to a reviewed pull request. Before that I spent five years at Catawiki, helping break a marketplace with millions of monthly users into team-owned services.",
+    "I've been building software since 2011: event-driven platforms that run physical operations, and the agent pipelines, guardrails and review loops that make AI-written software safe to ship. On the side I write consensus protocols, compilers and a drone simulator from scratch, to learn where systems break.",
+    "Underneath that I keep wondering. I keep a notebook of 900+ notes on mind, ecology, power and meaning, and I'm drawn to emergence: how simple local rules become flocks, networks and communities. I try to live by active hope, in Joanna Macy's sense: act as if the good outcome is possible, and tend the small things that make it likelier. Away from the screen I'm learning stone, wood and soil, as slowly as the screen work is fast, with a pull toward rural Portugal.",
   ],
   actions: {
     primary: { label: "get in touch", url: `mailto:${personalEmail}?subject=hello%20alex` },
@@ -282,7 +283,7 @@ export const alexProfile: Profile = {
         { title: "maths tutor, Academia do Futuro", meta: "2014 – 2016 · Lisbon", body: "Free tutoring for children at risk of leaving school." },
         {
           title: "emergence",
-          body: "How simple local rules become flocks, networks and communities. Each rule below fits on a line, and none of them mentions the pattern it produces.",
+          body: "How simple local rules become flocks, networks and communities. Seven rules fit on a line each, and none of them mentions the pattern it produces.",
           formulas: [
             { name: "flocking (boids)", expr: "v ← v + a·cohesion + b·separation + c·alignment", note: "Each bird looks only at its ~7 nearest neighbours." },
             { name: "game of life", expr: "survive if n ∈ {2, 3}, born if n = 3", note: "n counts live neighbours. Everything else dies or stays empty." },
@@ -299,11 +300,6 @@ export const alexProfile: Profile = {
       ],
     },
   ],
-  contact: {
-    title: "let's build something that holds.",
-    body: "If your team works on AI systems, autonomy or distributed infrastructure and needs someone who can take an idea from paper to production, I'd like to hear about it.",
-    action: { label: personalEmail, url: `mailto:${personalEmail}?subject=hello%20alex` },
-  },
   links: [
     { label: "linkedin", url: "https://www.linkedin.com/in/alexandrequiterio/" },
     { label: "github", url: "https://github.com/alex-quiterio" },

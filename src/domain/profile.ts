@@ -40,7 +40,7 @@ export interface Profile {
   /** One line under the greeting that says what the person does, for someone skimming. */
   headline: string;
   intro: string[];
-  /** What the person is open to; shown as a status pill in the hero and near the contact. */
+  /** What the person is open to; shown as a status pill in the hero. */
   availability?: string;
   actions: { primary: Link; secondary: Link[] };
   stats: Stat[];
@@ -48,7 +48,6 @@ export interface Profile {
   place: string;
   timeZone: string;
   sections: Section[];
-  contact: { title: string; body: string; action: Link };
   links: Link[];
   closingNote: string;
 }

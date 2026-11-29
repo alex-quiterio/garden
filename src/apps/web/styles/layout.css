@@ -76,8 +76,7 @@ main,
 }
 
 /* A blinking pixel cursor, like a seed waiting to be planted. */
-.hero h1::after {
-  content: "";
+.hero h1 .cursor {
   display: inline-block;
   width: 0.5em;
   height: 0.12em;

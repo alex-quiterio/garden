@@ -1,4 +1,4 @@
-/* The hiring layer: status, calls to action, proof points, case-study cards and the contact plot.
+/* The hiring layer: status, calls to action, proof points and case-study cards.
    Everything uses hard pixel edges and stepped motion so it sits inside the garden. */
 
 .status {
@@ -106,11 +106,6 @@
   font-size: 0.92rem;
   line-height: 1.35;
   color: var(--muted);
-}
-
-.menu a.menu-cta {
-  color: var(--accent);
-  font-weight: 600;
 }
 
 /* Outcome lines under an entry: a small pixel seed before each. */
@@ -240,31 +235,6 @@
   animation: grow 0.5s steps(4);
 }
 
-/* The closing plot: one clear ask. */
-.contact {
-  position: relative;
-  margin-top: 5rem;
-  padding: clamp(1.75rem, 5vw, 3rem);
-  background: var(--card);
-  border: 2px solid var(--ink);
-  box-shadow: 8px 8px 0 var(--accent);
-}
-
-.contact h2 {
-  font: 600 clamp(1.7rem, 4.5vw, 2.6rem) / 1.1 var(--pixel);
-  max-width: 34rem;
-}
-
-.contact p {
-  margin-top: 1rem;
-  max-width: 40rem;
-  font-size: 1.1rem;
-}
-
-.contact .actions {
-  margin-top: 1.75rem;
-}
-
 @media (max-width: 48rem) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -287,15 +257,6 @@
   .btn {
     flex: 1 1 auto;
     justify-content: center;
-  }
-
-  .contact {
-    margin-top: 3.5rem;
-    box-shadow: 5px 5px 0 var(--accent);
-  }
-
-  .contact .btn {
-    font-size: 0.9rem;
   }
 }
 
@@ -344,8 +305,7 @@
 /* Raised surfaces get a lit top edge and a faint gloss toward one corner. */
 .card,
 .stats,
-.status,
-.contact {
+.status {
   background-image: linear-gradient(135deg, var(--gloss), transparent 42%);
 }
 
@@ -404,8 +364,53 @@
 }
 
 /* Formulas: one tile per rule, the expression set large in mono so the symbols line up. */
-.entry:has(.formulas) {
+/* The entry takes the full row only while its rules are open. */
+.entry:has(.formulas-fold[open]) {
   grid-column: 1 / -1;
+}
+
+.formulas-fold {
+  margin-top: 0.8rem;
+}
+
+.formulas-fold summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+  font-family: var(--pixel);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.formulas-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.formulas-fold summary::before {
+  content: "+";
+  font-family: var(--mono);
+}
+
+.formulas-fold[open] summary::before {
+  content: "−";
+}
+
+.formulas-fold summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fold-count {
+  color: var(--muted);
 }
 
 .formulas {

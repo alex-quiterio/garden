@@ -136,3 +136,19 @@ export const PLANT_SPRITES = {
 
 export type PlantKind = keyof typeof PLANT_SPRITES;
 export const PLANT_ORDER: readonly PlantKind[] = ["sprout", "flower", "tulip", "mushroom"];
+
+/** A pirate flag: the skull and crossbones (B is bone, K is cloth), 15 wide and 10 tall. */
+export const FLAG_CLOTH: readonly string[] = [
+  "BBKKKKKKKKKKKBB",
+  "KKBKKBBBBBKKBKK",
+  "KKKBBBBBBBBBKKK",
+  "KKKKBKKBKKBKKKK",
+  "KKKKBBBKBBBKKKK",
+  "KKKKKBKBKBKKKKK",
+  "KKKKKKKBKKKKKKK",
+  "KKKKKKBKBKKKKKK",
+  "KKKKKBKKKBKKKKK",
+  "KKKBBKKKKKBBKKK",
+];
+/** Pole height in pixels; the cloth hangs from its top. */
+export const FLAG_POLE = 16;

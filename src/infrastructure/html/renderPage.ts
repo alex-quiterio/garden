@@ -1,7 +1,7 @@
 import type { Entry, Link } from "@domain/profile";
 import type { PageModel, PageSection } from "@application/composePage";
 import { PLANT_ORDER } from "@domain/pixel";
-import { plantSvg } from "@infrastructure/html/pixelSvg";
+import { flagSvg, plantSvg } from "@infrastructure/html/pixelSvg";
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -17,18 +17,26 @@ function renderEntry(e: Entry, index: number, offset: number): string {
   return `<li class="entry${e.url ? " linked" : ""}"><span class="plant">${plantSvg(kind)}</span><div class="entry-body"><h3>${title}</h3>${meta}<p>${escapeHtml(e.body)}</p>${renderPoints(e.points)}${renderFormulas(e.formulas)}</div></li>`;
 }
 
+/** The greeting, with its closing full stop and the blinking cursor gathered into one spot that raises a pirate flag when hovered. */
+function renderGreeting(greeting: string): string {
+  const stop = greeting.endsWith(".") ? "." : "";
+  const text = stop ? greeting.slice(0, -1) : greeting;
+  return `${escapeHtml(text)}<span class="hero-end">${stop}<span class="cursor" aria-hidden="true"></span><span class="flag" aria-hidden="true">${flagSvg()}</span></span>`;
+}
+
 const linkAttrs = (url: string) => `href="${escapeHtml(url)}"${isExternal(url) ? ' rel="noopener"' : ""}`;
 
 function renderPoints(points?: string[]): string {
   return points?.length ? `<ul class="points">${points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>` : "";
 }
 
+/** Folded away until asked for, so the entry reads as a short note first; a plain <details>, so it needs no script. */
 function renderFormulas(formulas?: { name: string; expr: string; note: string }[]): string {
-  return formulas?.length
-    ? `<ul class="formulas">${formulas
-        .map((f) => `<li><span class="formula-name">${escapeHtml(f.name)}</span><code class="formula-expr">${escapeHtml(f.expr)}</code><span class="formula-note">${escapeHtml(f.note)}</span></li>`)
-        .join("")}</ul>`
-    : "";
+  if (!formulas?.length) return "";
+  const tiles = formulas
+    .map((f) => `<li><span class="formula-name">${escapeHtml(f.name)}</span><code class="formula-expr">${escapeHtml(f.expr)}</code><span class="formula-note">${escapeHtml(f.note)}</span></li>`)
+    .join("");
+  return `<details class="formulas-fold"><summary>show the rules <span class="fold-count">${formulas.length}</span></summary><ul class="formulas">${tiles}</ul></details>`;
 }
 
 function renderTags(tags?: string[]): string {
@@ -75,7 +83,7 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
   const menu = page.sections
     .filter((s) => s.inMenu)
     .map((s) => `<a href="#${s.id}"><span class="letter">${s.letter}.</span> ${escapeHtml(s.title)}</a>`)
-    .join("") + `<a href="#contact" class="menu-cta">say ola</a>`;
+    .join("");
   const links = profile.links
     .map((l) => `<a href="${escapeHtml(l.url)}"${isExternal(l.url) ? ' rel="noopener"' : ""}>${escapeHtml(l.label)}</a>`)
     .join("");
@@ -133,7 +141,7 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 <main>
   <section class="hero">
     ${status}
-    <h1>${escapeHtml(profile.greeting)}</h1>
+    <h1>${renderGreeting(profile.greeting)}</h1>
     <p class="headline">${escapeHtml(profile.headline)}</p>
     ${profile.intro.map((p) => `<p class="lead">${escapeHtml(p)}</p>`).join("")}
     <div class="actions">${button(profile.actions.primary, "primary")}${profile.actions.secondary.map((l) => button(l, "ghost")).join("")}</div>
@@ -144,13 +152,6 @@ export function renderPage(page: PageModel, opts: { timeZone: string; version?: 
 ${LANDSCAPE}
 <main>
   ${page.sections.map(renderSection).join("\n")}
-</main>
-<main>
-  <section id="contact" class="contact">
-    <h2>${escapeHtml(profile.contact.title)}</h2>
-    <p>${escapeHtml(profile.contact.body)}</p>
-    <div class="actions">${button(profile.contact.action, "primary")}</div>
-  </section>
 </main>
 <footer class="foot">
   <nav class="links" aria-label="Elsewhere">${links}</nav>
