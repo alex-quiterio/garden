@@ -162,18 +162,44 @@ main,
   }
 
   .foot > .links,
+  .foot > .epigraph,
   .foot > .note {
     grid-column: 1;
   }
 
   .foot > .note.energy {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     justify-self: end;
     max-width: 26rem;
     margin-top: 0.2rem;
     text-align: right;
   }
+}
+
+/* A line from someone else, between the links and the closing note. */
+.epigraph {
+  margin: 0 0 1.25rem;
+  max-width: 36rem;
+}
+
+.epigraph blockquote {
+  margin: 0;
+}
+
+.epigraph p {
+  font: 1.15rem/1.4 var(--pixel);
+  color: var(--ink);
+}
+
+.epigraph figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.epigraph figcaption::before {
+  content: "— ";
 }
 
 /* What delivering this page cost in energy: measured per visit, estimated after the Sustainable Web Design Model. */

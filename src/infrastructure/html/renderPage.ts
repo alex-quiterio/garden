@@ -204,6 +204,11 @@ ${landscapeMid(ui)}
 ${LANDSCAPE_FOOT}
 <footer class="foot">
   <nav class="links" aria-label="${escapeHtml(ui.elsewhere)}">${links}</nav>
+  ${
+    profile.epigraph
+      ? `<figure class="epigraph"><blockquote><p>${escapeHtml(profile.epigraph.text)}</p></blockquote><figcaption>${escapeHtml(profile.epigraph.author)}${profile.epigraph.source ? `, <cite>${escapeHtml(profile.epigraph.source)}</cite>` : ""}</figcaption></figure>`
+      : ""
+  }
   <p class="note">${escapeHtml(profile.closingNote)}</p>
   ${energyNote(ui, opts.firstVisitBytes)}
 </footer>

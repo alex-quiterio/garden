@@ -49,5 +49,7 @@ export interface Profile {
   timeZone: string;
   sections: Section[];
   links: Link[];
+  /** A line from someone else, shown in the footer above the closing note. */
+  epigraph?: { text: string; author: string; source?: string };
   closingNote: string;
 }

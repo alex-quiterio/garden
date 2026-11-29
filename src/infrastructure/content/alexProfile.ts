@@ -308,6 +308,7 @@ export const alexProfile: Profile = {
     { label: "x", url: "https://x.com/ariel_quixote" },
     { label: "email", url: `mailto:${personalEmail}` },
   ],
+  epigraph: { text: "Attention is the beginning of devotion.", author: "Mary Oliver", source: "Upstream" },
   closingNote:
     "This garden follows the sky over Amsterdam. Move the hour or the season above and the hill, the tree and the light change with it.",
 };
